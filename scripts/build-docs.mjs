@@ -37,7 +37,7 @@ const vite = await createServer({ server: { middlewareMode: true, hmr: false }, 
 const { PANELS } = await vite.ssrLoadModule('/src/lib/panels/registry.ts')
 await vite.close()
 let panels = banner('src/lib/panels/registry.ts') + `# Panels\n\n${PANELS.length} panels. A panel is drawn when the bundle has the tables it needs.\n`
-for (const [workflow, title] of [['protwise', 'protwise'], ['networkmodel', 'networkmodel'], ['any', 'Any workflow']]) {
+for (const [workflow, title] of [['protwise', 'protwise (legacy: PhosKinTime 0.7.0 no longer writes protwise bundles; older ones still open)'], ['networkmodel', 'networkmodel'], ['any', 'Any workflow']]) {
   const list = PANELS.filter((p) => p.workflow === workflow)
   if (!list.length) continue
   panels += `\n## ${title}\n\n` + table(['Panel', 'What it shows', 'Needs', 'Coverage'], list.map((p) => [`**${p.title}**<br>\`${p.id}\``, p.description, [...p.requires.map((r) => `\`${r.table}\``), ...(p.arrays ?? []).map((a) => `array \`${a}\``)].join(', '), p.coverage]))

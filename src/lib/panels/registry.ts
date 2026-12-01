@@ -116,7 +116,7 @@ export const PANELS: PanelDef[] = [
     description: 'Dense time × state grid of log2 predicted fold change, diverging around 0, no interpolation.', component: Heatmap },
   { id: 'nm-kinase', tikz: { orientation: 'landscape', legend: 'top' }, topic: 'dynamics', title: 'Kinase activity', workflow: 'networkmodel', section: 'networkmodel: inputs', requires: [{ table: 'kinase_activity', columns: ['kinase', 'time', 'value', 'representation'] }], minSchema: '1.0',
     parity: ref(EX, 'export_kinase_activities (RHS: backend.py:291 rhs)', 1441), coverage: 'partial', patterns: [],
-    description: 'Top 10 kinases, drawn as the RHS uses them (step) when the bundle has that representation; otherwise the interpolated export with an N17 warning.', component: Kinase },
+    description: 'Top 10 kinases, drawn as the RHS uses them (PCHIP samples, or a step in older bundles) when the bundle has that representation; otherwise the interpolated export with an N17 warning.', component: Kinase },
   { id: 'nm-param-dist', tikz: { aspect: 0.7 }, topic: 'parameters', title: 'Parameter distributions', workflow: 'networkmodel', section: 'networkmodel: parameters', requires: [PARAMS], minSchema: '1.0',
     parity: ref('networkmodel/Insights.py', 'run_parameter_diagnostics (_hist)', 391), coverage: 'partial', patterns: [],
     description: 'Histogram of best-fit values per parameter group (labels and units from the manifest). PhosKinTime also box-plots c_k across Pareto solutions, which the bundle does not contain.', component: ParamDist },

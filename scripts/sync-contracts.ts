@@ -4,8 +4,9 @@
  *   npm run sync-contracts -- <phoskintime checkout dir> [git ref]
  *
  * Reads (never writes) the checkout. For each common/bundle/schema/manifest-<X.Y>.schema.json at
- * the ref, it copies the schema to contracts/phoskintime/<X.Y>/manifest.schema.json and writes
- * SOURCE.md with the commit. It FAILS when a vendored major has no adapter in
+ * the ref, it copies the schema to contracts/phoskintime/<X.Y>/manifest.schema.json, copies
+ * contracts/phoskintime/<X.Y>/tables.json when PhosKinTime has one, and writes SOURCE.md with the
+ * commit. It FAILS when a vendored major has no adapter in
  * src/lib/contracts/adapters (a breaking upstream change needs a new adapter, not edits across the
  * app). It also copies the engine OpenAPI spec (pktengine/openapi.yaml) when one exists.
  */
@@ -39,7 +40,14 @@ for (const f of schemas) {
   const body = git('show', `${commit}:${f}`)
   JSON.parse(body) // must be valid JSON
   writeFileSync(join(out, 'manifest.schema.json'), body)
-  writeFileSync(join(out, 'SOURCE.md'), `# Contract source: ${version}\n\nVendored from bibymaths/phoskintime \`${f}\` at commit \`${commit}\` (ref \`${ref}\`) by scripts/sync-contracts.ts on ${new Date().toISOString()}.\n`)
+  const tables = `contracts/phoskintime/${version}/tables.json`
+  const hasTables = files.includes(tables)
+  if (hasTables) {
+    const text = git('show', `${commit}:${tables}`)
+    JSON.parse(text)
+    writeFileSync(join(out, 'tables.json'), text)
+  } else console.warn(`upstream has no ${tables}; ${out}/tables.json (if any) is left as it is`)
+  writeFileSync(join(out, 'SOURCE.md'), `# Contract source: ${version}\n\nVendored from bibymaths/phoskintime \`${f}\`${hasTables ? ` and \`${tables}\`` : ''} at commit \`${commit}\` (ref \`${ref}\`) by scripts/sync-contracts.ts on ${new Date().toISOString()}.\n`)
   console.log(`vendored ${f} -> ${out}`)
   if (!knownMajors.has(major)) {
     console.error(`BREAKING: upstream schema ${version} has major ${major}, but no adapter handles it. Add src/lib/contracts/adapters/v${major}.ts and register it.`)

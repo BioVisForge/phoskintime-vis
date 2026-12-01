@@ -427,7 +427,7 @@
     },
     "kinase_activity": {
       "core": false,
-      "description": "Kinase activity. representation says how it is defined between knots: 'rhs_step' = piecewise-constant as the RHS uses it; 'export_linear' = linear interpolation as exported (KNOWN_ISSUES N17).",
+      "description": "Kinase activity. representation says how it is defined between knots: 'rhs_pchip' = dense samples of the PCHIP drive the RHS integrates; 'rhs_step' = piecewise-constant as the RHS uses it; 'export_linear' = linear interpolation as exported (KNOWN_ISSUES N17).",
       "columns": [
         {
           "name": "workflow",

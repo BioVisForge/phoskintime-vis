@@ -96,3 +96,14 @@ When PhosKinTime removes these functions, keep the references: they record the l
 | `contracts/pktengine/0.1-draft/` | written here | **DRAFT**, no upstream engine exists |
 
 `npm run sync-contracts -- <phoskintime checkout or git ref>` replaces a draft once upstream publishes `common/bundle/schema/manifest-*.schema.json`.
+
+## PhosKinTime 0.7.0 bundle contract (reported 2026-12-01, not yet on `global`)
+
+Reported by the PhosKinTime side; not verified here until their release is on `global`.
+
+| Change | Here |
+|---|---|
+| kinase_activity representation `rhs_pchip` (N17 fixed) | handled by the Kinase panel; `rhs_step` and `export_linear` still work |
+| `contracts/phoskintime/<X.Y>/tables.json` published | `sync-contracts` vendors it |
+| contract 1.0 STABLE | open: run `sync-contracts` once it is on `global`, then set `adapterV1` to `1.0`, `draft: false` |
+| `workflows` is `networkmodel` only | protwise panels and fixture are kept as legacy, for older bundles; decide at the 1.0 switch how the fixture validates |
