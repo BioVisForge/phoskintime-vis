@@ -1,5 +1,6 @@
 import type { Component } from 'svelte'
 import type { LoadedBundle } from '../model/bundle'
+import type { TikzPreset } from '../tikz/paper/settings'
 
 export type PatternId = 'P1' | 'P2' | 'P3' | 'P4' | 'P5' | 'P6' | 'P7' | 'P8' | 'P9' | 'P10' | 'P11' | 'P12'
 
@@ -47,6 +48,8 @@ export interface PanelDef {
   /** One sentence: what the panel shows and any difference from PhosKinTime. */
   description: string
   component: Component<PanelProps>
+  /** layout preset of the TikZ paper export */
+  tikz: TikzPreset
 }
 
 export interface Availability {

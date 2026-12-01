@@ -30,7 +30,10 @@ base font size in pt, the dpi, and title, caption and footer. "Export all panels
 palette) writes one zip. Exports always use the light print theme and the bundled font. Text is
 never scaled below the chosen size without confirmation: when labels do not fit, the dialog offers
 shorter labels, fewer ticks, the next width preset or "scale anyway". See
-`docs/decisions/0002-pdf-export.md` and `docs/decisions/0003-tikz-export.md`.
+`docs/decisions/0002-pdf-export.md` and `docs/decisions/0003-tikz-export.md`. TikZ can also lay a figure
+out for a paper target (journal column, A4, slide): see the
+[TikZ export guide](https://biovisforge.github.io/phoskintime-vis/guide/tikz/) and
+`docs/design/TIKZ_EXPORT.md`.
 
 ## Navigation
 

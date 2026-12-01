@@ -46,6 +46,10 @@ export interface EmitOptions {
   fontPt: number
   downsample: boolean
   texMax?: number
+  /** paper layout only: extra style per series key (dash pattern, mark shape) */
+  series?: (key: string, kind: 'line' | 'mark' | 'fill') => string
+  /** paper layout only: bar thickness in pt (default: the screen band width) */
+  barWidthPt?: number
 }
 
 export interface EmitResult {
@@ -113,11 +117,11 @@ export function cssToHex(c: string): string | null {
   return null
 }
 
-function isColor(v: unknown): v is string {
+export function isColor(v: unknown): v is string {
   return typeof v === 'string' && (/^#[0-9a-fA-F]{3,8}$/.test(v) || /^rgba?\(/.test(v) || v.toLowerCase() in NAMED || v.startsWith('var(') || /^[a-z]+$/.test(v) && cssToHex(v) !== null && !/^\d/.test(v))
 }
 
-class Ctx {
+export class Ctx {
   colors = new Map<string, string>()
   files: Record<string, string> = {}
   images: { name: string; dataUrl: string }[] = []
@@ -146,14 +150,14 @@ class Ctx {
   }
 }
 
-interface AxisScale {
+export interface AxisScale {
   kind: 'linear' | 'log' | 'symlog' | 'band'
   domain: number[]
   categories?: string[]
   reverse?: boolean
 }
 
-function axisScale(spec: PlotSpec, key: 'x' | 'y'): AxisScale {
+export function axisScale(spec: PlotSpec, key: 'x' | 'y'): AxisScale {
   const s = spec.scales[key]
   if (!s) return { kind: 'linear', domain: [0, 1] }
   if (s.type === 'band' || s.type === 'point' || s.type === 'ordinal') {
@@ -168,7 +172,7 @@ function axisScale(spec: PlotSpec, key: 'x' | 'y'): AxisScale {
   return { kind, domain: [lo, hi], reverse }
 }
 
-function coord(sc: AxisScale, v: unknown): number {
+export function coord(sc: AxisScale, v: unknown): number {
   if (sc.kind === 'band') return sc.categories!.indexOf(String(v))
   if (v === null || v === undefined || v === '') return NaN
   return Number(v)
@@ -180,6 +184,12 @@ function dash(v: unknown): string {
   const seg: string[] = []
   for (let i = 0; i < parts.length; i += 2) seg.push(`on ${(parts[i] * PX_TO_PT).toFixed(2)}pt off ${((parts[i + 1] ?? parts[i]) * PX_TO_PT).toFixed(2)}pt`)
   return `dash pattern=${seg.join(' ')}`
+}
+
+/** d3 scaleSymlog as a PGFPlots coordinate transform (PGF floating point unit). */
+export function symlogTrafo(k: 'x' | 'y', C: number): string[] {
+  const fpu = (expr: string) => `{\\begingroup\\pgfkeys{/pgf/fpu=true,/pgf/fpu/output format=fixed}\\pgfmathparse{${expr}}\\pgfmathsmuggle\\pgfmathresult\\endgroup}`
+  return [`${k} coord trafo/.code=${fpu(`sign(#1)*ln(1+abs(#1)/${C})`)}`, `${k} coord inv trafo/.code=${fpu(`sign(#1)*${C}*(exp(abs(#1))-1)`)}`]
 }
 
 const constNum = (v: unknown, d: number) => (typeof v === 'number' && Number.isFinite(v) ? v : d)
@@ -258,7 +268,7 @@ export function differencePolygons(xs: number[], y1: number[], y2: number[]): { 
   return out
 }
 
-function facetValues(spec: PlotSpec, key: 'fx' | 'fy'): unknown[] | null {
+export function facetValues(spec: PlotSpec, key: 'fx' | 'fy'): unknown[] | null {
   const s = spec.scales[key]
   if (!s || !s.domain?.length) return null
   return s.domain as unknown[]
@@ -323,8 +333,7 @@ async function emitPlot(p: EmitPlot, c: Ctx, texMax: number): Promise<string> {
       // d3 scaleSymlog with the plot's constant C: sign(x)·ln(1+|x|/C); evaluated with the PGF
       // floating point unit (fixed-point TeX math overflows above 16383)
       const C = Number(oo.constant ?? 1) || 1
-      const fpu = (expr: string) => `{\\begingroup\\pgfkeys{/pgf/fpu=true,/pgf/fpu/output format=fixed}\\pgfmathparse{${expr}}\\pgfmathsmuggle\\pgfmathresult\\endgroup}`
-      axisOpts.push(`${k} coord trafo/.code=${fpu(`sign(#1)*ln(1+abs(#1)/${C})`)}`, `${k} coord inv trafo/.code=${fpu(`sign(#1)*${C}*(exp(abs(#1))-1)`)}`)
+      axisOpts.push(...symlogTrafo(k, C))
     }
     axisOpts.push(`${k}min=${short(lo)}`, `${k}max=${short(hi)}`)
     if (S.reverse) axisOpts.push(`${k} dir=reverse`)
@@ -388,7 +397,7 @@ async function emitPlot(p: EmitPlot, c: Ctx, texMax: number): Promise<string> {
   return lines.join('\n')
 }
 
-function inCell(props: Record<string, any>, data: any[], cell: { fx: unknown; fy: unknown }): any[] {
+export function inCell(props: Record<string, any>, data: any[], cell: { fx: unknown; fy: unknown }): any[] {
   let out = data
   const fx = accessor(props.fx, data)
   const fy = accessor(props.fy, data)
@@ -398,7 +407,7 @@ function inCell(props: Record<string, any>, data: any[], cell: { fx: unknown; fy
   return out
 }
 
-function resolveColor(v: unknown, plot: PlotSpec): string | null {
+export function resolveColor(v: unknown, plot: PlotSpec): string | null {
   if (v === null || v === undefined) return null
   if (isColor(v)) return String(v)
   const fn = plot.scales.color?.fn as ((x: unknown) => unknown) | undefined
@@ -429,7 +438,7 @@ function styleOf(props: Record<string, any>, c: Ctx, colorHex: string | null, ki
   return s
 }
 
-async function emitMark(m: MarkSpec, mi: number, p: EmitPlot, c: Ctx, X: AxisScale, Y: AxisScale, cell: { fx: unknown; fy: unknown }, legendSeen: Set<string>, texMax: number, legend: boolean): Promise<string[]> {
+export async function emitMark(m: MarkSpec, mi: number, p: EmitPlot, c: Ctx, X: AxisScale, Y: AxisScale, cell: { fx: unknown; fy: unknown }, legendSeen: Set<string>, texMax: number, legend: boolean): Promise<string[]> {
   const props = m.props()
   const out: string[] = []
   const all: any[] = Array.isArray(props.data) ? props.data : []
@@ -468,7 +477,8 @@ async function emitMark(m: MarkSpec, mi: number, p: EmitPlot, c: Ctx, X: AxisSca
         const f = c.file(tag, ['x', 'y'], pts)
         const key = sAcc && !isColor(stroke) && sv != null && !isColor(sv) ? String(sv) : null
         const extra = legendEntry(key)
-        out.push(`\\addplot[no markers, ${styleOf(props, c, colHex, 'line').join(', ')}${extra ? ', ' + extra : ''}] table[x=x,y=y] {${f}};${!extra && key ? `\n\\addlegendentry{${tex(key)}}` : ''} % ${tex(k)}`)
+        const series = key ? (c.opt.series?.(key, 'line') ?? '') : ''
+        out.push(`\\addplot[no markers, ${[...styleOf(props, c, colHex, 'line'), ...(series ? [series] : [])].join(', ')}${extra ? ', ' + extra : ''}] table[x=x,y=y] {${f}};${!extra && key ? `\n\\addlegendentry{${tex(key)}}` : ''} % ${tex(k)}`)
       }
       if (total > texMax && c.opt.downsample) c.notes.push(`${m.kind} layer downsampled for TeX with largest-triangle-three-buckets (${total} → ≤ ${texMax} points).`)
       return out
@@ -507,7 +517,7 @@ async function emitMark(m: MarkSpec, mi: number, p: EmitPlot, c: Ctx, X: AxisSca
         const extra = legendEntry(key)
         const filled = mark.endsWith('*')
         const edge = props.stroke && isColor(props.stroke) ? `, mark options={line width=${(constNum(props.strokeWidth, 1) * PX_TO_PT).toFixed(2)}pt}` : `, mark options={line width=${(0.5 * PX_TO_PT).toFixed(2)}pt}`
-        out.push(`\\addplot[only marks, mark=${mark}, mark size=${(r * PX_TO_PT).toFixed(2)}pt, ${filled ? `fill=${col}, draw=${props.stroke && isColor(props.stroke) ? c.color(props.stroke) : col}` : `draw=${col}`}${op < 1 ? `, opacity=${op}` : ''}${edge}${extra ? ', ' + extra : ''}] table[x=x,y=y] {${f}};${!extra && key ? `\n\\addlegendentry{${tex(key)}}` : ''}`)
+        out.push(`\\addplot[only marks, mark=${mark}, mark size=${(r * PX_TO_PT).toFixed(2)}pt, ${filled ? `fill=${col}, draw=${props.stroke && isColor(props.stroke) ? c.color(props.stroke) : col}` : `draw=${col}`}${op < 1 ? `, opacity=${op}` : ''}${edge}${key && c.opt.series ? `, ${c.opt.series(key, 'mark')}` : ''}${extra ? ', ' + extra : ''}] table[x=x,y=y] {${f}};${!extra && key ? `\n\\addlegendentry{${tex(key)}}` : ''}`)
       }
       return out
     }
@@ -674,7 +684,7 @@ async function emitMark(m: MarkSpec, mi: number, p: EmitPlot, c: Ctx, X: AxisSca
         const f = c.file(tag, ['x', 'y'], pts)
         const key = !isColor(k) ? k : null
         const extra = legendEntry(key)
-        out.push(`\\addplot[xbar, bar shift=0pt, bar width=${(band * PX_TO_PT).toFixed(2)}pt, fill=${col}, draw=${props.stroke && isColor(props.stroke) ? c.color(props.stroke) : 'none'}${extra ? ', ' + extra : ''}] table[x=x,y=y] {${f}};${!extra && key ? `\n\\addlegendentry{${tex(key)}}` : ''}`)
+        out.push(`\\addplot[xbar, bar shift=0pt, bar width=${(c.opt.barWidthPt ?? band * PX_TO_PT).toFixed(2)}pt, fill=${col}, draw=${props.stroke && isColor(props.stroke) ? c.color(props.stroke) : 'none'}${extra ? ', ' + extra : ''}] table[x=x,y=y] {${f}};${!extra && key ? `\n\\addlegendentry{${tex(key)}}` : ''}`)
       }
       return out
     }

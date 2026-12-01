@@ -6,6 +6,7 @@
   import { pngPixelSize, checkCanvasSize } from './png'
   import { allTargets, allZipName, panelTarget, runExport, saveFiles } from './actions'
   import { FORMATS, type Format } from './formats'
+  import TikzPaper from './TikzPaper.svelte'
 
   let dlg: HTMLDialogElement | undefined = $state()
   let s = $state<ExportSettings>(loadSettings())
@@ -125,8 +126,12 @@
         {/each}
       </div>
       {#if formats.png}<p class="hint">PNG: {pngSize.width} × {pngSize.height} px at {ns.dpi} dpi{ns.heightMm ? '' : ' (height estimated; follows the panel)'}, with pHYs and provenance text chunks.</p>{/if}
-      {#if formats.tikz}<p class="hint">TikZ: PGFPlots axes with data files; layers above 20,000 points become a 600 dpi image{s.tikzDownsample ? ' unless downsampled (LTTB; stated in the files)' : ''}.</p>{/if}
+      {#if formats.tikz && s.tikzLayout === 'paper'}<p class="hint">TikZ paper layout: its target sets the size and fonts (below), not the Size and Typography settings above. Layers beyond about 4,700 points become a 600 dpi image, so pdfLaTeX can compile them.</p>
+      {:else if formats.tikz}<p class="hint">TikZ: PGFPlots axes with data files; layers above 20,000 points become a 600 dpi image{s.tikzDownsample ? ' unless downsampled (LTTB; stated in the files)' : ''}.</p>{/if}
     </fieldset>
+    {#if formats.tikz && app.export.open}
+      <TikzPaper bind:settings={s} target={!app.export.all && !app.export.custom && targetDefs.length === 1 && app.active ? () => panelTarget(targetDefs[0], app.active!) : null} />
+    {/if}
     {#if fit}
       <div class="warn" role="alert" data-testid="fit-warning">
         <p><strong>Labels do not fit {fit[0].widthMm} mm at {fit[0].fontPt} pt.</strong> Nothing was exported. Text is never scaled below the chosen size without your confirmation.</p>
@@ -158,7 +163,7 @@
 </dialog>
 
 <style>
-  dialog { border: 1px solid var(--pkv-border-strong); border-radius: 12px; padding: 0; background: var(--pkv-surface); color: var(--pkv-ink); box-shadow: var(--pkv-shadow-pop); width: min(720px, 94vw); }
+  dialog { max-height: 94vh; overflow: auto; border: 1px solid var(--pkv-border-strong); border-radius: 12px; padding: 0; background: var(--pkv-surface); color: var(--pkv-ink); box-shadow: var(--pkv-shadow-pop); width: min(720px, 94vw); }
   dialog::backdrop { background: rgba(10, 14, 22, 0.45); }
   form { padding: 18px 22px; }
   h2 { margin: 0 0 10px; font-size: 1.1rem; }

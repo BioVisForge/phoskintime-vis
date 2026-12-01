@@ -1,7 +1,7 @@
 import { zipSync } from 'fflate'
 import type { LoadedBundle } from '../model/bundle'
 import type { PanelDef } from '../panels/types'
-import { PANELS } from '../panels/registry'
+import { COMPARE_TIKZ, PANELS } from '../panels/registry'
 import { availability } from '../panels/availability'
 import { app } from '../ui/state.svelte'
 import { download } from './figure'
@@ -28,6 +28,8 @@ export function panelTarget(def: PanelDef, b: LoadedBundle): ExportTarget {
     bundleIds: [b.meta.bundleId],
     commits: [b.meta.gitCommit],
     units: unitsFor(def, b),
+    tikz: def.tikz,
+    symbols: b.meta.parameterGroups.map((g) => g.id),
   }
 }
 
@@ -47,6 +49,8 @@ export async function compareTarget(id: string, title: string, caption: string, 
     bundleIds: [a.meta.bundleId, b.meta.bundleId],
     commits: [a.meta.gitCommit, b.meta.gitCommit],
     report: { rows, notes: [] },
+    tikz: COMPARE_TIKZ,
+    symbols: [...new Set([...a.meta.parameterGroups, ...b.meta.parameterGroups].map((g) => g.id))],
   }
 }
 

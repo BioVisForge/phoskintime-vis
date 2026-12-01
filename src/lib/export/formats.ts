@@ -1,6 +1,7 @@
 import { composeSvg, FitError, type Composed } from './compose'
 import { renderOffscreen, type ExportTarget, type Rendered } from './render'
 import { checkCanvasSize, physChunk, pngPixelSize, textChunk, withChunks } from './png'
+import { targetSize } from '../tikz/paper/settings'
 import { exportFilename, provenanceText, LAYOUT_PX_PER_MM, type ExportSettings, type Provenance } from './settings'
 import { fontBase64, FONT_FAMILY } from './fonts'
 import { toCsv } from '../transforms/table'
@@ -141,7 +142,9 @@ export async function exportTarget(t: ExportTarget, fmt: Format, s: ExportSettin
 async function renderAs(t: ExportTarget, fmt: Format, s: ExportSettings): Promise<ExportFile> {
   const prov = provenanceOf(t)
   const name = (ext: string) => exportFilename(t.id, t.bundleIds, ext)
-  const r = await spanAsync('export render', t.id, () => renderOffscreen(t, s))
+  // the paper layout renders at the target width, so width-dependent content matches the target
+  const rs = fmt === 'tikz' && s.tikzLayout === 'paper' ? { ...s, widthMm: targetSize(s.paper).widthMm, heightMm: null } : s
+  const r = await spanAsync('export render', t.id, () => renderOffscreen(t, rs))
   try {
     if (fmt === 'csv') return { name: name('csv'), data: enc(csvWithHeader(t, prov, t.report?.rows.length ? t.report.rows : r.report.rows)), mime: 'text/csv' }
     if (fmt === 'svg') return { name: name('svg'), data: enc(compose(t, r, s, s.svgEmbedFont).svg), mime: 'image/svg+xml' }

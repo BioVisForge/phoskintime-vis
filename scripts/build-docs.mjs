@@ -28,6 +28,8 @@ if (!existsSync('docs/screenshots/sections')) {
 rmSync('website/assets', { recursive: true, force: true })
 cpSync('assets/brand', 'website/assets/brand', { recursive: true })
 mkdirSync('website/assets/screenshots', { recursive: true })
+// compiled TikZ examples are committed (the docs build has no TeX)
+cpSync('docs/design/tikz-examples', 'website/assets/tikz', { recursive: true })
 for (const s of ['overview', 'fit', 'compare']) cpSync(`docs/screenshots/sections/${s}-light.png`, `website/assets/screenshots/${s}.png`)
 
 // panel reference, from the registry itself
