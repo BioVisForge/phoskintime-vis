@@ -1,6 +1,6 @@
 {
   "name": "phoskintime-vis",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Offline viewer and run comparison for PhosKinTime run bundles.",
   "license": "BSD-3-Clause",
@@ -16,6 +16,7 @@
     "test": "vitest run",
     "test:parity": "${PYTHON:-python3} tests/reference/compute_reference.py && vitest run --config vitest.parity.config.ts",
     "test:e2e": "playwright test --project=chromium --project=firefox",
+    "test:tikz": "bash tests/tikz/check_all.sh",
     "test:visual": "playwright test --project=visual",
     "lint": "eslint .",
     "check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
@@ -33,6 +34,7 @@
     "precheck": "node scripts/build-validators.mjs",
     "pretest:parity": "node scripts/build-validators.mjs",
     "pretest:e2e": "node scripts/build-validators.mjs",
+    "pretest:tikz": "node scripts/build-validators.mjs",
     "pretest:visual": "node scripts/build-validators.mjs"
   },
   "dependencies": {

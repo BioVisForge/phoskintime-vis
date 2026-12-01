@@ -3,6 +3,19 @@
 All notable changes to PhosKinTime-Vis are documented here. The project follows
 [Semantic Versioning](https://semver.org/) and [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [0.3.0] - 2026-12-01
+
+### Added
+
+- **tikz:** Paper layout for TikZ/PGFPlots export: single column, double column, A4 portrait and landscape, 16:9 slide and custom targets; base size 8–11 pt; orientation, grid columns, ticks, legend, colour bar and colour map computed per figure, with a preset per panel (#8)
+- **tikz:** Dialog controls to override every computed value, a preview of the layout, and settings saved in the `.tex` file that can be loaded again (#8)
+- **tikz:** LaTeX-safe labels with parameters and symbols in math mode and `siunitx` units; abbreviations listed in the file (#8)
+- **ci:** Every paper export of the synthetic bundles is checked for overlapping labels, compiled with pdfLaTeX and LuaLaTeX and read back for font sizes and data coordinates; 2.5 MB single-file size check (#8)
+
+### Documentation
+
+- "TikZ export" guide with an example per target; design note `docs/design/TIKZ_EXPORT.md` (#8)
+
 ## [0.2.0] - 2026-11-27
 
 ### Added

@@ -43,6 +43,9 @@ A choice applies to that one export.
 | `data/*.dat` | the plotted values at full precision |
 | `fonts/`, `README.txt`, `PROVENANCE.txt` | the LuaLaTeX font, compile instructions and the source run |
 
+The table above is the default **as on screen** layout. For figures sized for a journal column, A4
+or a slide, see [TikZ export](tikz.md).
+
 If you want a finished figure without LaTeX, use PDF, SVG or PNG.
 
 ## Export everything

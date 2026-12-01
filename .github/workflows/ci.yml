@@ -44,6 +44,8 @@ jobs:
         with: { node-version-file: .nvmrc, cache: npm }
       - run: npm ci
       - run: npm run build:single
+      - name: Single-file size budget (2.5 MB)
+        run: test "$(stat -c %s dist-single/index.html)" -le 2500000
       - run: npm run build
       - uses: actions/upload-artifact@v4
         with: { name: dist-single, path: dist-single/index.html }
@@ -68,6 +70,28 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: failure()
         with: { name: playwright-results, path: test-results }
+
+  tikz:
+    name: TikZ export (compile and layout checks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version-file: .nvmrc, cache: npm }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - run: pip install -r tests/requirements-dev.txt
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      # TeX Live is a CI tool only: the viewer never needs it
+      - name: TeX Live
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends texlive-latex-base texlive-latex-recommended texlive-latex-extra texlive-pictures texlive-science texlive-luatex texlive-fonts-recommended lmodern
+      - run: python tests/fixtures/make_fixtures.py
+      - run: npm run build:single
+      - run: npm run test:tikz
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: tikz-check, path: tests/tikz/out/work/results.json }
 
   docs-assets:
     name: Documentation (site, screenshots, gallery)

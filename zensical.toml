@@ -23,6 +23,7 @@ nav = [
     { "Panels" = "guide/panels.md" },
     { "Compare two runs" = "guide/compare.md" },
     { "Export figures" = "guide/export.md" },
+    { "TikZ export" = "guide/tikz.md" },
     { "What-if preview" = "guide/what-if.md" },
     { "Troubleshooting" = "guide/troubleshooting.md" },
     { "Glossary" = "guide/glossary.md" },

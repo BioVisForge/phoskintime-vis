@@ -1,15 +1,19 @@
 // Export every comparison-mode section (A = network, B = network-after-fix) through the UI
 // (single-file build, file://, Chromium), one file per section.
-// Usage: node tests/tikz/export_compare.mjs <outDir> [formats=tikz]
+// Usage: node tests/tikz/export_compare.mjs <outDir> [formats=tikz] [paper target]
+// With a paper target the sections are also zipped as compare__<target>.zip for check_paper.mjs.
 // Then: bash tests/tikz/compile_all.sh <outDir> [workdir]   (accepts a directory of *_tikz.zip)
 import { chromium } from '@playwright/test'
-import { mkdirSync } from 'node:fs'
-import { resolve, join } from 'node:path'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { resolve, join, basename } from 'node:path'
+import { zipSync } from 'fflate'
 
-const [outDir = 'tests/tikz/out/compare', formats = 'tikz'] = process.argv.slice(2)
+const [outDir = 'tests/tikz/out/compare', formats = 'tikz', target] = process.argv.slice(2)
 mkdirSync(resolve(outDir), { recursive: true })
 const browser = await chromium.launch()
-const page = await (await browser.newContext({ viewport: { width: 1400, height: 1000 }, acceptDownloads: true })).newPage()
+const context = await browser.newContext({ viewport: { width: 1400, height: 1000 }, acceptDownloads: true })
+if (target) await context.addInitScript((t) => localStorage.setItem('pkv.export.settings.v1', JSON.stringify({ tikzLayout: 'paper', paper: { target: t }, title: false })), target)
+const page = await context.newPage()
 const errors = []
 page.on('pageerror', (e) => errors.push(e.message))
 page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
@@ -30,6 +34,7 @@ for (const id of ids) {
     files.push(p)
   }
 }
+if (target) writeFileSync(join(resolve(outDir), '..', `compare__${target}.zip`), zipSync(Object.fromEntries(files.map((f) => [basename(f), readFileSync(f)]))))
 console.log(JSON.stringify({ sections: ids, files, errors }))
 await browser.close()
 if (errors.length) process.exit(1)

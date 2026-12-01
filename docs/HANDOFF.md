@@ -42,6 +42,12 @@ points).
 - Two targets are not met (GOF 713/782 ms vs 0.5 s; Firefox pan/zoom p95 33–50 ms vs 20 ms).
   Next steps: `docs/follow-ups.md` (a–e).
 
+## 0.3.0 (TikZ paper export)
+
+Design: `docs/design/TIKZ_EXPORT.md`; code: `src/lib/tikz/paper/`. `npm run test:tikz` (needs
+TeX Live) runs the CI checks. On a host whose `/etc/texmf/.../graphics.cfg` predates LuaTeX, set
+`TEXINPUTS=$(dirname $(kpsewhich -all graphics.cfg | tail -1))//:`.
+
 ## Releasing
 
 Branch from `main`; `uv pip install --python .venv/bin/python bump-my-version==1.8.4` (or `tox -e
@@ -54,8 +60,8 @@ per squash commit); `node scripts/check-release.mjs vX.Y.Z`; PR; after the merge
 
 - GitHub settings: private vulnerability reporting (still off, checked 2026-11-27); Zenodo's
   GitHub integration (not known to be enabled: check whether 0.1.0 and 0.2.0 were archived).
-- `tikz-compile` has never run on GitHub (41/41 compiled locally in
-  `texlive/texlive:TL2025-historic`).
+- The manual `tikz-compile` workflow has never run on GitHub; the `ci` job "TikZ export" now
+  compiles every export.
 
 ## Resume
 

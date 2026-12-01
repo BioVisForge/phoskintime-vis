@@ -1,4 +1,6 @@
 /** Export dialog settings, shared by all formats. */
+import { normalisePaper, PAPER_DEFAULTS, type PaperSettings } from '../tikz/paper/settings'
+
 export type SizePreset = 'single' | 'onehalf' | 'double' | 'poster' | 'custom'
 export const PRESETS: Record<Exclude<SizePreset, 'custom' | 'poster'>, { label: string; widthMm: number }> = {
   single: { label: 'Single column (85 mm)', widthMm: 85 },
@@ -20,6 +22,9 @@ export interface ExportSettings {
   svgEmbedFont: boolean
   /** TikZ only: largest-triangle-three-buckets downsampling above the TeX threshold; off by default */
   tikzDownsample: boolean
+  /** TikZ only: 'screen' copies the on-screen layout; 'paper' computes one for a target */
+  tikzLayout: 'screen' | 'paper'
+  paper: PaperSettings
   /**
    * Fit-to-width fixes, chosen in the dialog for one export and never remembered: keep every k-th
    * tick label on overflowing axes, shorten tick labels, or (confirmed) scale text below fontPt.
@@ -52,6 +57,8 @@ export const DEFAULTS: ExportSettings = {
   footer: true,
   svgEmbedFont: true,
   tikzDownsample: false,
+  tikzLayout: 'screen',
+  paper: PAPER_DEFAULTS,
   fitFewerTicks: false,
   fitShortenLabels: false,
   fitScale: false,
@@ -89,6 +96,8 @@ export function saveSettings(s: ExportSettings) {
 
 export function normalise(s: ExportSettings): ExportSettings {
   const out = { ...s }
+  out.tikzLayout = out.tikzLayout === 'paper' ? 'paper' : 'screen'
+  out.paper = normalisePaper(out.paper)
   if (out.preset !== 'custom' && out.preset !== 'poster') out.widthMm = PRESETS[out.preset].widthMm
   out.widthMm = Math.min(1200, Math.max(20, Number(out.widthMm) || 85))
   out.heightMm = out.heightMm == null || !(Number(out.heightMm) > 0) ? null : Math.min(1200, Math.max(10, Number(out.heightMm)))

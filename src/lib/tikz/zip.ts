@@ -6,6 +6,11 @@ import { fontBase64 } from '../export/fonts'
 import type { PlotSpec } from '../plot/spec'
 import { emitFigure, setVarScope, type EmitPlot, type EmitResult } from './emit'
 import { tex } from './escape'
+import { buildModel } from './paper/build'
+import { canvasPainter, emitPaper, mathSizes, type PaperResult } from './paper/emit'
+import { layoutFigure, type Layout } from './paper/layout'
+import type { BuiltModel } from './paper/model'
+import { resolveSettings, settingsComment } from './paper/settings'
 
 export const PGFPLOTS_COMPAT = '1.18'
 
@@ -113,11 +118,16 @@ function rasterFor(spec: PlotSpec, pixelRatio: number) {
   }
 }
 
-export async function emitTarget(t: ExportTarget, r: Rendered, s: ExportSettings): Promise<EmitResult> {
-  const name = t.id.replace(/[^A-Za-z0-9]+/g, '-')
+function emitPlots(t: ExportTarget, r: Rendered, s: ExportSettings): EmitPlot[] {
   // only the plots of this figure: a comparison section is rendered inside the whole comparison view
   const plots: EmitPlot[] = r.collector.plots.filter((p) => p.body?.isConnected && r.figure.contains(p.body) && (p.body.querySelector('svg')?.getBoundingClientRect().width ?? 0) > 0).map((spec) => ({ spec, geom: geometry(spec, r.figure), rasterPng: rasterFor(spec, s.dpi / 142.24) }))
   if (!plots.length) throw new Error(`${t.title} has no plot to export as TikZ; use CSV for its table (or PDF/SVG).`)
+  return plots
+}
+
+export async function emitTarget(t: ExportTarget, r: Rendered, s: ExportSettings): Promise<EmitResult> {
+  const name = t.id.replace(/[^A-Za-z0-9]+/g, '-')
+  const plots = emitPlots(t, r, s)
   setVarScope(r.host.querySelector('[data-export-root]'))
   try {
     return await emitFigure(plots, { name, fontPt: s.fontPt, downsample: s.tikzDownsample })
@@ -200,7 +210,79 @@ Licensed under the SIL Open Font License, Version 1.1: https://openfontlicense.o
 The full licence text is in THIRD_PARTY.md of phoskintime-vis.
 `
 
+/** The figure model of a rendered target; also used by the dialog's preview. */
+export function paperModel(t: ExportTarget, r: Rendered, s: ExportSettings): BuiltModel {
+  // explanatory legend sentences under the plots belong in the paper's caption
+  const captionNotes = [...r.figure.querySelectorAll('p.legend')].map((p) => `legend: ${p.textContent!.trim().replace(/\s+/g, ' ')}`)
+  setVarScope(r.host.querySelector('[data-export-root]'))
+  try {
+    return buildModel(emitPlots(t, r, s), { title: t.title, symbols: new Set(t.symbols ?? []), captionNotes })
+  } finally {
+    setVarScope(null)
+  }
+}
+
+export async function paperTarget(t: ExportTarget, r: Rendered, s: ExportSettings): Promise<{ model: BuiltModel; layout: Layout; result: PaperResult }> {
+  const name = t.id.replace(/[^A-Za-z0-9]+/g, '-')
+  const settings = resolveSettings(s.paper, t.tikz)
+  const model = paperModel(t, r, s)
+  const layout = layoutFigure(model, settings, { title: s.title })
+  setVarScope(r.host.querySelector('[data-export-root]'))
+  try {
+    return { model, layout, result: await emitPaper(model, layout, settings, name, canvasPainter(model, settings)) }
+  } finally {
+    setVarScope(null)
+  }
+}
+
+/** Tables up to this many rows are written into the .tex; larger ones stay in data/. */
+const INLINE_ROWS = 40
+
+export function inlineData(picture: string, files: Record<string, string>): string {
+  return picture.replace(/\{\\pkvdir (data\/[^}]+\.dat)\}/g, (all, file: string) => {
+    const body = files[file]?.trimEnd()
+    return body && body.split('\n').length - 1 <= INLINE_ROWS ? `{\n${body}\n}` : all
+  })
+}
+
+function paperStandalone(stemName: string, e: PaperResult, layout: Layout, fontPt: number, header: string): string {
+  return standalone(stemName, e, fontPt, header).replace('\\usepackage{pgfplots}', ['\\usepackage{siunitx}', '\\usepackage{pgfplots}', ...mathSizes(layout)].join('\n'))
+}
+
+async function paperZip(t: ExportTarget, r: Rendered, s: ExportSettings, prov: Provenance): Promise<Uint8Array> {
+  const { layout, result: e } = await paperTarget(t, r, s)
+  const stemName = t.id.replace(/[^A-Za-z0-9]+/g, '-')
+  const settings = resolveSettings(s.paper, t.tikz)
+  const header = texHeader(t, prov, e) + settingsComment(s.paper) + '\n' + `% size: ${layout.pageWidth.toFixed(1)} mm x ${layout.pageHeight.toFixed(1)} mm (${settings.target}, ${layout.orientation}); fonts title/label/tick/legend ${Object.values(layout.fonts).join('/')} pt\n`
+  const caption = `% caption: ${tex(t.caption)}\n${e.notes.map((n) => `% caption note: ${tex(n)}`).join('\n')}\n`
+  const inputNotes = `% In your preamble: \\usepackage{pgfplots,siunitx} and the lines of ${stemName}-standalone.tex between \\documentclass and \\begin{document}.\n`
+  const files = commonFiles(prov)
+  files[`${stemName}.tex`] = strToU8(header + inputNotes + caption + inlineData(e.picture, e.files))
+  files[`${stemName}-standalone.tex`] = strToU8(paperStandalone(stemName, e, layout, settings.baseFont >= 10 ? settings.baseFont : 10, header))
+  files['README.txt'] = strToU8(readme({ ...t, id: stemName }, e).replace('Required packages: pgfplots', 'Required packages: siunitx, pgfplots'))
+  files['layout.json'] = strToU8(JSON.stringify({ target: settings.target, pageWidth: layout.pageWidth, pageHeight: layout.pageHeight, fonts: layout.fonts, boxes: layout.boxes, axes: e.axes, points: e.points }))
+  addData(files, e)
+  return zipSync(files, { level: 6 })
+}
+
+const bytes = (b64: string) => Uint8Array.from(atob(b64), (ch) => ch.charCodeAt(0))
+
+function commonFiles(prov: Provenance): Record<string, Uint8Array> {
+  return {
+    'fonts/PKVSans-Regular.ttf': bytes(fontBase64.regular),
+    'fonts/PKVSans-Bold.ttf': bytes(fontBase64.bold),
+    'fonts/OFL.txt': strToU8(OFL_NOTE),
+    'PROVENANCE.txt': strToU8(provenanceText(prov) + '\n'),
+  }
+}
+
+function addData(files: Record<string, Uint8Array>, e: EmitResult) {
+  for (const [k, v] of Object.entries(e.files)) files[k] = strToU8(v)
+  for (const img of e.images) files[img.name] = bytes(img.dataUrl.slice(img.dataUrl.indexOf(',') + 1))
+}
+
 export async function tikzZip(t: ExportTarget, r: Rendered, s: ExportSettings, prov: Provenance): Promise<Uint8Array> {
+  if (s.tikzLayout === 'paper') return paperZip(t, r, s, prov)
   const e = await emitTarget(t, r, s)
   const stemName = t.id.replace(/[^A-Za-z0-9]+/g, '-')
   const header = texHeader(t, prov, e)
@@ -209,12 +291,8 @@ export async function tikzZip(t: ExportTarget, r: Rendered, s: ExportSettings, p
     [`${stemName}.tex`]: strToU8(header + caption + e.picture),
     [`${stemName}-standalone.tex`]: strToU8(standalone(stemName, e, Math.round(s.fontPt), header)),
     'README.txt': strToU8(readme({ ...t, id: stemName }, e)),
-    'fonts/PKVSans-Regular.ttf': Uint8Array.from(atob(fontBase64.regular), (ch) => ch.charCodeAt(0)),
-    'fonts/PKVSans-Bold.ttf': Uint8Array.from(atob(fontBase64.bold), (ch) => ch.charCodeAt(0)),
-    'fonts/OFL.txt': strToU8(OFL_NOTE),
-    'PROVENANCE.txt': strToU8(provenanceText(prov) + '\n'),
+    ...commonFiles(prov),
   }
-  for (const [k, v] of Object.entries(e.files)) files[k] = strToU8(v)
-  for (const img of e.images) files[img.name] = Uint8Array.from(atob(img.dataUrl.slice(img.dataUrl.indexOf(',') + 1)), (ch) => ch.charCodeAt(0))
+  addData(files, e)
   return zipSync(files, { level: 6 })
 }
