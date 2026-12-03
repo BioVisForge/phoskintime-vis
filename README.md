@@ -109,8 +109,8 @@ a worker (`src/lib/workers`).
 | 1.x (x > 1) | checked as 1.1 and loaded with a notice; unknown fields are ignored |
 | ≥ 2.0 | refused with a clear message |
 
-PhosKinTime 0.7.0 is not yet on its `global` branch or tagged; the contracts were vendored from
-commit `581021b` (`docs/upstream-status.md`). Experiment bundles (`.pke.zip`) and the in-browser
+The contracts were vendored from PhosKinTime commit `581021b` (`docs/upstream-status.md`) and are
+identical to those of its v0.7.0 release. Experiment bundles (`.pke.zip`) and the in-browser
 engine are not supported yet: [proposal](docs/design/EXPERIMENTS_AND_BROWSER_ENGINE.md).
 
 **Identifiability (1.1).** Each parameter shows its label as the bundle writes it, the data-only

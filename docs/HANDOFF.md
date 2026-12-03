@@ -89,9 +89,9 @@ were discarded, and the e2e helpers have longer limits for it.
 
 ## Bundle contract 1.1 (2026-12-03, branch `feat/bundle-contract-1.1`)
 
-PhosKinTime 0.7.0 contracts 1.0 and 1.1 vendored from `581021b` (not yet on upstream `global`):
-**re-run `npm run sync-contracts` once it is merged and tagged**, and regenerate
-`tests/fixtures/upstream-1.1/`. The 1.0 draft is frozen, for legacy protwise bundles only (removing
+PhosKinTime 0.7.0 contracts 1.0 and 1.1 vendored from `581021b`. PhosKinTime v0.7.0 was released
+on 2026-12-03; its four contract files are identical to the vendored ones (checked by sha256).
+`tests/fixtures/upstream-1.1/` was not regenerated from the tag. The 1.0 draft is frozen, for legacy protwise bundles only (removing
 protwise altogether is an open decision). New: `src/lib/derive/identifiability.ts`, the
 Identifiability panel, `network-v11` fixture. Experiment bundles and the browser engine are a
 proposal only (`docs/design/EXPERIMENTS_AND_BROWSER_ENGINE.md`); it needs the owner's decisions on
