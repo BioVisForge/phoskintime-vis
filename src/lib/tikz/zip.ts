@@ -2,6 +2,8 @@ import { zipSync, strToU8 } from 'fflate'
 import type { ExportTarget, Rendered } from '../export/render'
 import type { ExportSettings, Provenance } from '../export/settings'
 import { provenanceText } from '../export/settings'
+import { UNVERIFIED_NOTE } from '../export/formats'
+import { toCsv } from '../transforms/table'
 import { fontBase64 } from '../export/fonts'
 import type { PlotSpec } from '../plot/spec'
 import { emitFigure, setVarScope, type EmitPlot, type EmitResult } from './emit'
@@ -145,6 +147,7 @@ export function texHeader(t: ExportTarget, prov: Provenance, e: EmitResult): str
     `% viewer_version: ${prov.viewerVersion}`,
     `% export_date: ${prov.exportDate}`,
     `% definition: ${t.caption.replace(/\n/g, ' ')}`,
+    ...(prov.unverified ? [`% ${UNVERIFIED_NOTE}`] : []),
     `% compile: lualatex ${prov.panelId.replace(/[^A-Za-z0-9]+/g, '-')}-standalone.tex  (recommended)`,
     `% points: ${e.points}; pdflatex: ${e.pdflatexOk ? 'yes' : 'no (too many points for its fixed memory; use lualatex)'}`,
     ...e.notes.map((n) => `% NOTE: ${n}`),
@@ -190,6 +193,8 @@ export function readme(t: ExportTarget, e: EmitResult): string {
 Files
   ${t.id}.tex              tikzpicture to \\input in your document
   ${t.id}-standalone.tex   compiles on its own (lualatex recommended)
+  ${t.id}-caption.tex      caption text for your \\caption, with the notes on what was abbreviated or left out
+  ${t.id}-rows.csv         the plotted rows, as the panel's CSV export
   data/*.dat               tab-separated data, full float64 precision (toPrecision(17)); "nan" = null (a gap)
   fonts/                   PKV Sans (SIL Open Font License 1.1, see fonts/OFL.txt) used by LuaLaTeX
 ${e.images.map((i) => `  ${i.name}   data layer rendered at 600 dpi (above the TeX size limit)`).join('\n')}
@@ -260,9 +265,17 @@ async function paperZip(t: ExportTarget, r: Rendered, s: ExportSettings, prov: P
   files[`${stemName}.tex`] = strToU8(header + inputNotes + caption + inlineData(e.picture, e.files))
   files[`${stemName}-standalone.tex`] = strToU8(paperStandalone(stemName, e, layout, settings.baseFont >= 10 ? settings.baseFont : 10, header))
   files['README.txt'] = strToU8(readme({ ...t, id: stemName }, e).replace('Required packages: pgfplots', 'Required packages: siunitx, pgfplots'))
+  companions(files, stemName, t, r, prov, e.notes)
   files['layout.json'] = strToU8(JSON.stringify({ target: settings.target, pageWidth: layout.pageWidth, pageHeight: layout.pageHeight, fonts: layout.fonts, boxes: layout.boxes, axes: e.axes, points: e.points }))
   addData(files, e)
   return zipSync(files, { level: 6 })
+}
+
+/** The caption as LaTeX text, and the panel's plotted rows, beside the figure. */
+function companions(files: Record<string, Uint8Array>, stemName: string, t: ExportTarget, r: Rendered, prov: Provenance, notes: string[]) {
+  files[`${stemName}-caption.tex`] = strToU8([tex(t.caption.replace(/\n/g, ' ')), ...notes.map(tex), ...(prov.unverified ? [tex(UNVERIFIED_NOTE)] : [])].join(' ') + '\n')
+  const rows = t.report?.rows.length ? t.report.rows : r.report.rows
+  if (rows.length) files[`${stemName}-rows.csv`] = strToU8(`${prov.unverified ? `# ${UNVERIFIED_NOTE}\n` : ''}# ${provenanceText(prov)}\n${toCsv(rows, Object.keys(rows[0]))}`)
 }
 
 const bytes = (b64: string) => Uint8Array.from(atob(b64), (ch) => ch.charCodeAt(0))
@@ -293,6 +306,7 @@ export async function tikzZip(t: ExportTarget, r: Rendered, s: ExportSettings, p
     'README.txt': strToU8(readme({ ...t, id: stemName }, e)),
     ...commonFiles(prov),
   }
+  companions(files, stemName, t, r, prov, e.notes)
   addData(files, e)
   return zipSync(files, { level: 6 })
 }

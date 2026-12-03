@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { app } from '../../ui/state.svelte'
   import { download } from '../../export/figure'
   import { toCsv } from '../../transforms/table'
   /**
@@ -10,14 +11,15 @@
   const all = () => (typeof ids === 'function' ? ids() : ids)
   const n = $derived(typeof ids === 'function' ? (count ?? 0) : ids.length)
   const shown = $derived(!n ? [] : typeof ids === 'function' ? ids(30) : ids.slice(0, 30))
+  const prefix = $derived(app.active?.verifyState === 'unverified' ? 'UNVERIFIED_' : '')
 </script>
 
 <div class="sel" data-testid="selection" data-export-skip>
   <b>{n}</b> {label}{n ? ':' : ''}
   <span class="ids">{shown.join(', ')}{n > 30 ? ` … (+${n - 30})` : ''}</span>
   {#if n}
-    <button onclick={() => download(`${name}.csv`, toCsv(all().map((id) => ({ id }))), 'text/csv')}>CSV</button>
-    <button onclick={() => download(`${name}.json`, JSON.stringify(all(), null, 1), 'application/json')}>JSON</button>
+    <button onclick={() => download(`${prefix}${name}.csv`, toCsv(all().map((id) => ({ id }))), 'text/csv')}>CSV</button>
+    <button onclick={() => download(`${prefix}${name}.json`, JSON.stringify(all(), null, 1), 'application/json')}>JSON</button>
   {/if}
   <span class="dim">Selection is interaction only; it never changes the bundle.</span>
 </div>

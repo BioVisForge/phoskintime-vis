@@ -142,7 +142,8 @@
   .figure { margin: 0; min-width: 0; }
   .figure :global(h2) { font-size: 0.82rem; font-weight: 600; margin: 2px 0; }
   .figure :global(label) { font-size: var(--pkv-text-sm); color: var(--pkv-ink-2); margin-right: 8px; }
-  .skeleton { height: 260px; border-radius: var(--pkv-radius-sm); background: linear-gradient(90deg, var(--pkv-surface-2) 0%, var(--pkv-border) 50%, var(--pkv-surface-2) 100%); background-size: 200% 100%; animation: shimmer 1.4s ease-in-out infinite; }
+  /* tall enough that only the panels near the first screen count as visible before any has drawn */
+  .skeleton { height: 440px; border-radius: var(--pkv-radius-sm); background: linear-gradient(90deg, var(--pkv-surface-2) 0%, var(--pkv-border) 50%, var(--pkv-surface-2) 100%); background-size: 200% 100%; animation: shimmer 1.4s ease-in-out infinite; }
   @keyframes shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
   @media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
   .about { font-size: var(--pkv-text-sm); color: var(--pkv-ink-2); border-top: 1px solid var(--pkv-border); margin-top: 8px; padding-top: 4px; }

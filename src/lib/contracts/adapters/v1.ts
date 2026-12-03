@@ -48,7 +48,7 @@ export const adapterV1: VersionAdapter = {
       configSha256: m.config_sha256,
       parameterOrderSha256: m.parameter_order_sha256,
       stateOrderSha256: m.state_order_sha256,
-      inputs: (m.inputs ?? []).map((i: any) => ({ name: i.name, sha256: i.sha256, bytes: i.bytes ?? null })),
+      inputs: (m.inputs ?? []).map((i: any) => ({ name: i.name, sha256: i.sha256, bytes: i.bytes ?? null, path: s(i.path) })),
       files,
       layers: (m.layers ?? []).map((l: any) => ({
         id: l.id,

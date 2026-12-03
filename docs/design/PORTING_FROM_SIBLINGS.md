@@ -1,6 +1,7 @@
 # What to port from KinOpt, TFOpt and their viewers
 
-Status: **recommendation, nothing ported**. Read on 2026-12-03, read only: `KinOpt` `e8d3606`,
+Status: **items 1–7 and the kinase contributions are ported** (2026-12-03); TF → gene contributions
+and what-if are not. Read on 2026-12-03, read only: `KinOpt` `e8d3606`,
 `TFOpt` `b805e8e`, `kinopt-vis` `883f7c7` (0.2.0), `tfopt-vis` `1619c5b` (0.1.0). Both viewers were
 built from phoskintime-vis, so their TypeScript fits this repository with little change. It is
 BSD-3-Clause by the same author; keep a note of the source commit for anything copied, as their
@@ -20,6 +21,10 @@ not apply to PhosKinTime's ODE; what is worth taking is in their **viewers**.
 | 5 | **Data coverage**: which sites have which time points, observed range per site | "Inputs & coverage" | `trajectories.value_obs` | shows what the fit saw before one reads the fit | small |
 | 6 | **Run provenance view**: inputs with sha256, resolved config, command, console log, seeds | Overview of kinopt-vis | `provenance/*`, `manifest.inputs` | the files are in every bundle and cannot be read in the viewer | small |
 | 7 | **Kinase → site network**, signed and weighted, for a selected protein; kinase load and breadth | `derive/graph.ts`, `net-alpha`, `ctl-load`, `ctl-breadth-load` | `matrix_W_site_kinase`, `matrix_labels` | more readable than the non-zero matrix. Load computed from W alone is a description of the network, not a knockout effect: label it so | medium |
+
+The contribution check was made: on real runs of PhosKinTime's synthetic example, one per model
+family, `W × kinase_activity` equals `S_<site>` from libroadrunner to 3·10⁻¹⁴
+(`tests/reference/compute_drive_parity.py`, `tests/unit/contributions.test.ts`).
 
 ## Port after one check
 

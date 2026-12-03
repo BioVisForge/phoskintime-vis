@@ -159,7 +159,7 @@ test('Export all panels: one zip with every available panel, settings remembered
   const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 180_000 }), page.click('[data-testid=export-run]')])
   expect(dl.suggestedFilename()).toMatch(new RegExp(`^all-panels_${SMALL8}_\\d{8}\\.zip$`))
   const files = Object.keys(unzipSync(new Uint8Array(readFileSync((await dl.path())!))))
-  expect(files.length).toBe(15) // every available protwise panel
+  expect(files.length).toBe(19) // every available protwise panel
   expect(files.every((f) => new RegExp(`_${SMALL8}_\\d{8}\\.csv$`).test(f))).toBe(true)
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('pkv.export.settings.v1') ?? '{}'))
   expect(saved.fontPt).toBe(9)

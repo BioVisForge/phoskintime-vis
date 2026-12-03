@@ -67,6 +67,9 @@
   {#if app.bundles.length}<Sidebar />{/if}
   <main id="main" tabindex="-1">
     <Opener bind:this={opener} showZone={!app.bundles.length} />
+    {#if app.active && app.active.verifyState === 'unverified'}
+      <p class="unverified" role="alert" data-testid="unverified-banner"><b>Unverified bundle.</b> {app.active.label} failed {app.active.problems.length} integrity check{app.active.problems.length === 1 ? '' : 's'} and was opened anyway. Do not rely on its figures; every export says UNVERIFIED.</p>
+    {/if}
     {#if app.engineFlag && app.bundles.length}
       <p class="flag"><a href="#/overview" onclick={(e) => { e.preventDefault(); whatif = !whatif }}>{whatif ? 'Close' : 'Open'} What-if (mock engine, feature flag)</a></p>
     {/if}
@@ -93,6 +96,7 @@
 <style>
   .shell { display: grid; grid-template-columns: auto 1fr auto; grid-template-rows: auto 1fr; grid-template-areas: 'top top top' 'side main insp'; height: 100vh; }
   main { grid-area: main; overflow-y: auto; padding: var(--pkv-space-4) var(--pkv-space-5) 60px; min-width: 0; }
+  .unverified { position: sticky; top: calc(-1 * var(--pkv-space-4)); z-index: 5; background: var(--pkv-bad-bg); color: var(--pkv-bad-ink); border: 1px solid var(--pkv-bad-ink); border-radius: 8px; padding: 8px 12px; margin: 0 0 12px; font-size: var(--pkv-text-sm); }
   .flag { font-size: var(--pkv-text-sm); margin: 0 0 8px; }
   .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--pkv-ink); color: var(--pkv-surface); padding: 8px 16px; border-radius: 8px; font-size: var(--pkv-text-sm); box-shadow: var(--pkv-shadow-pop); z-index: 60; max-width: 80vw; }
 </style>

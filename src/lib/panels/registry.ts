@@ -25,6 +25,14 @@ import RegMse from './protwise/RegMse.svelte'
 import Profiles from './protwise/Profiles.svelte'
 import Identifiability from './networkmodel/Identifiability.svelte'
 import { IDENTIFIABILITY_COLUMNS } from '../derive/identifiability'
+import Contributions from './networkmodel/Contributions.svelte'
+import Starts from './networkmodel/Starts.svelte'
+import StartSpread from './networkmodel/StartSpread.svelte'
+import SiteNetwork from './networkmodel/SiteNetwork.svelte'
+import ResidualDiag from './shared/ResidualDiag.svelte'
+import ResidualTime from './shared/ResidualTime.svelte'
+import SiteFit from './shared/SiteFit.svelte'
+import Coverage from './shared/Coverage.svelte'
 import NmGof from './networkmodel/Gof.svelte'
 import TimeSeries from './networkmodel/TimeSeries.svelte'
 import AllTrajectories from './networkmodel/AllTrajectories.svelte'
@@ -113,6 +121,18 @@ export const PANELS: PanelDef[] = [
   { id: 'nm-residuals', tikz: { aspect: 0.65 }, topic: 'fit', title: 'Residuals', workflow: 'networkmodel', section: 'networkmodel: fit', requires: [TRAJ], minSchema: '1.0',
     parity: ref(EX, 'export_residuals', 1593), coverage: 'full', patterns: ['P2', 'P12'],
     description: 'Residual vs time per layer with bias and RMSE, plus box and ridge distributions per layer.', component: Residuals },
+  { id: 'resid-diag', tikz: { orientation: 'landscape' }, topic: 'fit', title: 'Residual diagnostics', workflow: 'any', section: 'overview', requires: [TRAJ], minSchema: '1.0',
+    parity: null, coverage: 'viewer-extra', patterns: [],
+    description: 'Residuals (pred − obs) of the best fit: histogram with density, normal Q-Q and autocorrelation along the time grid, for all states, a layer or one state.', component: ResidualDiag },
+  { id: 'resid-time', tikz: { orientation: 'landscape' }, topic: 'fit', title: 'Residuals per time point', workflow: 'any', section: 'overview', requires: [TRAJ], minSchema: '1.0',
+    parity: null, coverage: 'viewer-extra', patterns: [],
+    description: 'Bias, variance, mean absolute residual or RMSE per time point and layer.', component: ResidualTime },
+  { id: 'site-fit', tikz: { colormap: 'diverging', orientation: 'portrait' }, topic: 'fit', title: 'Fit per state', workflow: 'any', section: 'overview', requires: [TRAJ], minSchema: '1.0',
+    parity: null, coverage: 'viewer-extra', patterns: [],
+    description: 'Worst-fitted states first: RMSE, a residual heat map by time, and R² against RMSE.', component: SiteFit },
+  { id: 'coverage', tikz: { orientation: 'portrait' }, topic: 'fit', title: 'Data coverage', workflow: 'any', section: 'overview', requires: [TRAJ], minSchema: '1.0',
+    parity: null, coverage: 'viewer-extra', patterns: [],
+    description: 'Which states have which time points observed, and the observed range per state.', component: Coverage },
   { id: 'heatmap', tikz: { colormap: 'diverging' }, topic: 'dynamics', title: 'Time × state heatmap (log2 FC)', workflow: 'any', section: 'overview', requires: [TRAJ], minSchema: '1.0',
     parity: null, coverage: 'viewer-extra', patterns: ['P8'],
     description: 'Dense time × state grid of log2 predicted fold change, diverging around 0, no interpolation.', component: Heatmap },
@@ -122,6 +142,9 @@ export const PANELS: PanelDef[] = [
   { id: 'nm-identifiability', tikz: { orientation: 'portrait' }, topic: 'parameters', title: 'Identifiability', workflow: 'networkmodel', section: 'networkmodel: parameters', requires: [{ table: 'parameters', columns: IDENTIFIABILITY_COLUMNS }], minSchema: '1.1',
     parity: null, coverage: 'viewer-extra', patterns: [],
     description: 'Data-only profile interval, data-only optimum (cross) and fitted value per parameter. Filled dot: an estimate (“estimate (two-sided)”, not set by the prior); open dot: not an estimate. Solid line with end bar: an interval limit; dashed: no limit on that side; no line: not assessed.', component: Identifiability },
+  { id: 'nm-contributions', tikz: { orientation: 'landscape', legend: 'top' }, topic: 'dynamics', title: 'Kinase contributions per site', workflow: 'networkmodel', section: 'networkmodel: inputs', requires: [{ table: 'kinase_activity', columns: ['kinase', 'time', 'value', 'representation'] }, { table: 'matrix_labels', columns: ['matrix', 'axis', 'position', 'label'] }], arrays: ['matrix_W_site_kinase'], minSchema: '1.1',
+    parity: null, coverage: 'viewer-extra', patterns: [],
+    description: 'Stored weight × kinase drive, stacked per kinase, with their sum: the drive S into one phosphosite as the run’s model defines it.', component: Contributions },
   { id: 'nm-param-dist', tikz: { aspect: 0.7 }, topic: 'parameters', title: 'Parameter distributions', workflow: 'networkmodel', section: 'networkmodel: parameters', requires: [PARAMS], minSchema: '1.0',
     parity: ref('networkmodel/Insights.py', 'run_parameter_diagnostics (_hist)', 391), coverage: 'partial', patterns: [],
     description: 'Histogram of best-fit values per parameter group (labels and units from the manifest). PhosKinTime also box-plots c_k across Pareto solutions, which the bundle does not contain.', component: ParamDist },
@@ -140,6 +163,12 @@ export const PANELS: PanelDef[] = [
   { id: 'nm-pareto', tikz: { aspect: 0.8 }, topic: 'uncertainty', title: 'Pareto front', workflow: 'networkmodel', section: 'networkmodel: optimisation', requires: [{ table: 'pareto', columns: ['solution', 'objective', 'value', 'selected'] }], minSchema: '1.0',
     parity: null, coverage: 'viewer-extra', patterns: ['P3'],
     description: 'Two objectives of the stored front, picked solution ringed; brush to choose solutions.', component: Pareto },
+  { id: 'nm-starts', tikz: { orientation: 'landscape' }, topic: 'uncertainty', title: 'Starts: objective and checks', workflow: 'networkmodel', section: 'networkmodel: optimisation', requires: [{ table: 'multistart', columns: ['start', 'objective', 'selected', 'converged'] }], minSchema: '1.0',
+    parity: null, coverage: 'viewer-extra', patterns: [],
+    description: 'Objective of every start by rank and convergence status, the selected start ringed, and the KKT residual per start.', component: Starts },
+  { id: 'nm-start-spread', tikz: { orientation: 'portrait' }, topic: 'uncertainty', title: 'Parameters across starts', workflow: 'networkmodel', section: 'networkmodel: optimisation', requires: [PARAMS], minSchema: '1.0',
+    parity: null, coverage: 'viewer-extra', patterns: [],
+    description: 'Every start’s value of every parameter relative to the selected fit, widest disagreement first.', component: StartSpread },
   { id: 'nm-profile', tikz: { aspect: 0.7 }, topic: 'uncertainty', title: 'Profile likelihood', workflow: 'networkmodel', section: 'networkmodel: optimisation', requires: [{ table: 'profile_likelihood', columns: ['name', 'grid_value', 'delta', 'space', 'statistic'] }], minSchema: '1.0',
     parity: ref(BI, '_plot_profile', 575), coverage: 'partial', patterns: [],
     description: 'Δ objective along each profiled parameter’s grid, with the grid space and statistic the bundle states; with contract 1.1 also the threshold, the interval limits, the fitted value and the data-only optimum.', component: Profile },
@@ -167,6 +196,9 @@ export const PANELS: PanelDef[] = [
   { id: 'nm-insights', tikz: { aspect: 0.75 }, topic: 'network', title: 'Insights', workflow: 'networkmodel', section: 'networkmodel: sensitivity and state', requires: [TRAJ], minSchema: '1.0',
     parity: ref('networkmodel/Insights.py', 'run_network_diagnostics / run_trajectory_feature_export', 129), coverage: 'partial', patterns: [],
     description: 'Network degree histograms and top-30 trajectory amplitudes per layer.', component: Insights },
+  { id: 'nm-site-network', tikz: { orientation: 'landscape' }, topic: 'network', title: 'Kinase → site network', workflow: 'networkmodel', section: 'networkmodel: sensitivity and state', requires: [{ table: 'matrix_labels', columns: ['matrix', 'axis', 'position', 'label'] }], arrays: ['matrix_W_site_kinase'], minSchema: '1.0',
+    parity: null, coverage: 'viewer-extra', patterns: [],
+    description: 'Kinases and sites of the selected protein joined by the stored weights, and kinase load and breadth over the whole matrix.', component: SiteNetwork },
   { id: 'nm-matrices', tikz: { colormap: 'diverging' }, topic: 'network', title: 'Network matrices', workflow: 'networkmodel', section: 'networkmodel: sensitivity and state', requires: [], arrays: ['matrix_W_site_kinase'], minSchema: '1.0',
     parity: null, coverage: 'viewer-extra', patterns: [],
     description: 'Non-zero entries of the stored network matrices as cells (viewer extra).', component: Matrices },

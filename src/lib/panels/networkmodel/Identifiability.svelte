@@ -103,7 +103,7 @@
     {/if}
   </div>
   {/if}
-  <Plot zoom="main" height={18 * shown.length + 70} marginLeft={150} grid x={{ type: logX ? 'log' : 'linear', label: logX ? 'value (log scale)' : 'value' }} y={{ type: 'band', domain: shown.map((p) => paramLabel(bundle, p.name)), label: '' }}>
+  <Plot zoom="main" height={18 * shown.length + 70} marginLeft={150} grid x={{ type: logX ? 'log' : 'linear', label: logX ? 'value (log scale)' : 'value' }} y={{ type: 'band', domain: shown.map((p) => paramLabel(bundle, p.name)).reverse(), label: '' }}>
     <RuleY data={marks.open} y="y" x1="x1" x2="x2" stroke="#8a8f98" strokeDasharray="3 3" />
     <RuleY data={marks.solid} y="y" x1="x1" x2="x2" stroke="#1f4e8c" strokeWidth={2} />
     <Text data={marks.caps} x="x" y="y" text={() => '|'} fill="#1f4e8c" />

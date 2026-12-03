@@ -1,6 +1,7 @@
 # Pan and zoom on scatter plots
 
-Every plot that draws dot marks can be panned and zoomed on screen. One implementation
+Every plot that draws dot marks (box plots included, for their outliers) can be panned and zoomed on
+screen; `tests/unit/panzoom.test.ts` checks the sources and `tests/e2e/ports.spec.ts` the page. One implementation
 (`src/lib/plot/zoom/`: `ZoomGroup`, `ZoomPlot`, `ZoomToolbar`, `ZoomLayer`), switched on by the
 `zoom` prop of the plot wrapper (`<Plot zoom>` or `<Plot zoom="key">`); no panel has its own copy.
 
@@ -38,6 +39,16 @@ covered by `tests/e2e/pan-zoom.spec.ts` in Chromium and Firefox.
 | nm-gof | per-layer | x, y | 3 (layers) | |
 | nm-gof | selected-trajectories (shown after a brush) | x, y | | |
 | nm-residuals Residuals | main | x, y | 3 (layers) | |
+| nm-residuals | box (outlier dots) | y | | |
+| resid-diag Residual diagnostics | qq; acf | x, y | | |
+| resid-time Residuals per time point | main | x, y | | |
+| site-fit Fit per state | scatter | x, y | | |
+| coverage Data coverage | range | x (y: states) | | |
+| nm-starts Starts | rank; kkt | x, y | | |
+| nm-start-spread Parameters across starts | main | x (y: parameters) | | |
+| nm-site-network Network | network; breadth | x, y | | |
+| nm-identifiability Identifiability (1.1) | main | x (y: parameters) | | |
+| compare parameter boxes | params-box | y | | |
 | nm-timeseries Per-gene time series | main | x, y | layers | |
 | nm-all-trajectories All trajectories (raw lines on) | one plot per layer | x, y | | |
 | nm-param-parallel Parameter vectors | main | x (y: parameters) | | |

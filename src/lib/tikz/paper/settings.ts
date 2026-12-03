@@ -6,6 +6,8 @@ export type Target = 'single' | 'double' | 'a4-portrait' | 'a4-landscape' | 'sli
 export type Orientation = 'auto' | 'portrait' | 'landscape'
 export type LegendPos = 'auto' | 'top' | 'bottom' | 'right' | 'inside' | 'none'
 export type Colormap = 'auto' | 'viridis' | 'cividis' | 'greys' | 'diverging' | 'screen'
+export type ColorbarPos = 'auto' | 'right' | 'bottom'
+export type CellLabels = 'auto' | 'never'
 export type BaseFont = 8 | 9 | 10 | 11
 export const MIN_PT = 6
 
@@ -47,12 +49,15 @@ export interface PaperSettings {
   rotate: 0 | 45 | 90 | null
   columns: number | null
   colormap: Colormap
+  colorbar: ColorbarPos
+  /** values written into heat map cells: when they all fit, or never */
+  cellLabels: CellLabels
 }
 
 export const PAPER_DEFAULTS: PaperSettings = {
   target: 'single', widthMm: null, heightMm: null, baseFont: 8, orientation: 'auto',
   titlePt: null, labelPt: null, tickPt: null, legendPt: null,
-  legend: 'auto', legendColumns: null, xTicks: null, yTicks: null, rotate: null, columns: null, colormap: 'auto',
+  legend: 'auto', legendColumns: null, xTicks: null, yTicks: null, rotate: null, columns: null, colormap: 'auto', colorbar: 'auto', cellLabels: 'auto',
 }
 
 export interface Fonts {
@@ -88,6 +93,8 @@ export function normalisePaper(p: Partial<PaperSettings> | undefined): PaperSett
     s[k] = v == null || !(Number(v) > 0) ? null : Number(v)
   }
   if (s.rotate != null && ![0, 45, 90].includes(s.rotate)) s.rotate = null
+  if (!['auto', 'right', 'bottom'].includes(s.colorbar)) s.colorbar = 'auto'
+  if (!['auto', 'never'].includes(s.cellLabels)) s.cellLabels = 'auto'
   return s
 }
 
@@ -110,10 +117,11 @@ export const settingsComment = (s: PaperSettings): string => MARKER + JSON.strin
 
 /** Read the settings back from an exported .tex file. */
 export function parseSettingsComment(tex: string): PaperSettings | null {
-  const line = tex.split('\n').find((l) => l.startsWith(MARKER))
+  // a .tex file, or its settings line pasted with or without the marker
+  const line = tex.split('\n').find((l) => l.startsWith(MARKER))?.slice(MARKER.length) ?? (tex.trim().startsWith('{') ? tex.trim() : null)
   if (!line) return null
   try {
-    const raw = JSON.parse(line.slice(MARKER.length)) as Record<string, unknown>
+    const raw = JSON.parse(line) as Record<string, unknown>
     // only known keys: the file is user input
     const known = Object.fromEntries(Object.keys(PAPER_DEFAULTS).filter((k) => k in raw).map((k) => [k, raw[k]]))
     return normalisePaper(known as Partial<PaperSettings>)

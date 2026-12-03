@@ -11,14 +11,13 @@
   <span class="brand">PhosKinTime-Vis <span class="ver">v{__APP_VERSION__}</span></span>
   <div class="chips" role="list" aria-label="Loaded bundles">
     {#each app.bundles as b (b.meta.bundleId)}
-      {@const st = app.verifyProgress[b.meta.bundleId] ?? b.verifyState}
       <span class="chip" class:active={app.active === b} role="listitem">
         <button class="ghost chip-main" onclick={() => (app.activeId = b.meta.bundleId)} aria-pressed={app.active === b} title={b.meta.bundleId}>
           <span class="dot st-{b.verifyState}" aria-hidden="true"></span>
           <span class="name">{b.label.replace(/\.pkt(\.zip)?$/, '')}</span>
           <code>{b.meta.bundleId.slice(4, 12)}</code>
           <span class="wf">{b.meta.workflows.join('+')}</span>
-          <span class="visually-hidden">verification: {st}</span>
+          <span class="visually-hidden">verification: {b.verifyState}</span>
         </button>
         <button class="ghost x" aria-label={`Close ${b.label}`} onclick={() => app.remove(b.meta.bundleId)}>×</button>
       </span>
@@ -57,7 +56,7 @@
   .chip code { background: transparent; color: var(--pkv-ink-2); }
   .wf { font-size: var(--pkv-text-xs); color: var(--pkv-ink-2); }
   .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--pkv-ink-3); }
-  .st-verified { background: #1f9d55; } .st-mismatch, .st-error { background: #d1242f; }
+  .st-verified { background: #1f9d55; } .st-unverified, .st-error { background: #d1242f; }
   .x { padding: 0 8px; }
   .right { display: flex; gap: 6px; align-items: center; margin-left: auto; }
   .open { position: relative; }

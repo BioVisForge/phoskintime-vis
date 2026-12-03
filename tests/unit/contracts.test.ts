@@ -87,7 +87,7 @@ describe('a bundle written by PhosKinTime', () => {
     expect(b.contract).toBe('1.1')
     expect(b.draft).toBe(false)
     expect(b.notices).toEqual([])
-    expect((await b.verify()).filter((c) => !c.ok)).toEqual([])
+    expect(b.problems).toEqual([])
     expect(b.unlisted).toEqual([])
     for (const f of b.meta.files) if (f.kind === 'table') expect((await b.table(f.table!)).rows, f.table).toBe(f.rows)
     for (const f of b.meta.files) if (f.kind === 'array') await b.array(f.array!.name)

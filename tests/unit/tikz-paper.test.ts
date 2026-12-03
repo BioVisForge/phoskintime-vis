@@ -27,6 +27,30 @@ const CASES: Record<string, FigureModel> = {
   'log and heatmap values': model([cell({ x: band(['a', 'b', 'c'], 'x'), y: band(['p', 'q'], 'y'), color: { domain: [-1, 1], diverging: true, label: 'r', at: () => '#000000' }, annotations: [{ x: 0, y: 0, text: '0.50', anchor: 'middle', dyPx: 0, inCell: true }] }), cell({ x: axis({ kind: 'log', domain: [1e-3, 1e4] }) })]),
 }
 
+describe('colour bar position and cell labels', () => {
+  const heat = CASES['log and heatmap values']
+  it('can put the colour bar below the grid, without overlaps, on every target', () => {
+    for (const target of Object.keys(TARGETS) as Target[]) {
+      const l = layoutFigure(heat, resolveSettings({ target, colorbar: 'bottom' }))
+      expect(l.colorbar!.horizontal).toBe(true)
+      expect(l.colorbar!.width).toBeGreaterThan(l.colorbar!.height)
+      expect(l.colorbar!.top).toBeGreaterThan(Math.max(...l.cells.map((c) => c.top + c.height)))
+      expect(checkLayout(l)).toEqual([])
+    }
+    expect(layoutFigure(heat, resolveSettings({})).colorbar!.horizontal).toBe(false)
+  })
+  it('can leave cell labels out', () => {
+    expect(layoutFigure(heat, resolveSettings({ target: 'double' })).cells[0].annotations).toHaveLength(1)
+    expect(layoutFigure(heat, resolveSettings({ target: 'double', cellLabels: 'never' })).cells[0].annotations).toHaveLength(0)
+  })
+  it('stores both in the .tex settings line, also when it is pasted without the marker', () => {
+    const s = normalisePaper({ colorbar: 'bottom', cellLabels: 'never' })
+    expect(parseSettingsComment(settingsComment(s))).toEqual(s)
+    expect(parseSettingsComment(settingsComment(s).replace('% pkv-tikz-settings: ', ''))).toEqual(s)
+    expect(normalisePaper({ colorbar: 'sideways' as never, cellLabels: 'x' as never })).toMatchObject({ colorbar: 'auto', cellLabels: 'auto' })
+  })
+})
+
 describe('paper layout', () => {
   for (const target of Object.keys(TARGETS) as Target[]) {
     for (const base of [8, 11] as const) {

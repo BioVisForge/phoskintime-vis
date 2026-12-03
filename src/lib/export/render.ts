@@ -21,6 +21,8 @@ export interface ExportTarget {
   /** zoom keys whose current view this target shows (default: every zoomed plot of the panel) */
   zoomKeys?: string[]
   commits: string[]
+  /** any source bundle was opened unverified: every export says so */
+  unverified?: boolean
   /** CSV rows (the plotted data) and column units */
   report?: PanelReport
   units?: Record<string, string>

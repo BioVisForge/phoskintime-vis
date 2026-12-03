@@ -99,6 +99,14 @@ the new dependency, the LGPL parts of `engine.wasm` and a second build.
 
 The `upstream-contract` workflow checks out upstream `global`, which does not have 0.7.0 yet.
 
+## Ports from kinopt-vis / tfopt-vis (branch `feat/sibling-ports`, stacked on `feat/bundle-contract-1.1`)
+
+Contract check before opening, multistart / residual / per-state / coverage / network panels, run
+provenance, kinase contributions (parity reference `tests/reference/drive_parity.json`, regenerate
+with `compute_drive_parity.py` in PhosKinTime's environment), TikZ caption and data files, colour-bar
+position, cell labels. Verification now happens before a bundle opens: re-measure
+"open → first panel" (`scripts/perf.mjs`) on a quiet host before the next release.
+
 ## Waiting on upstream
 
 See `docs/upstream-proposals.md` (identifiability vocabulary, synthetic fixture, experiment bundle

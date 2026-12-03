@@ -25,7 +25,7 @@ scientific fix.
 
 | | |
 |---|---|
-| **Check a run** | every file's sha256 is recomputed; open known issues of the producing code are shown |
+| **Check a run** | files and tables are checked against the contract before a bundle opens; open known issues of the producing code are shown |
 | **Read it by question** | fit quality, dynamics, parameters, uncertainty, sensitivity, steady state and network |
 | **Compare runs** | trajectories, differences, parameter changes and a report to attach to a pull request |
 | **Publish figures** | PNG, vector PDF, SVG, CSV and TikZ/PGFPlots at journal widths |

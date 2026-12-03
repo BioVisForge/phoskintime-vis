@@ -32,7 +32,7 @@
     <RuleY y={0} stroke="red" strokeDasharray="4 3" />
   </Plot>
   <div class="two">
-    <Plot height={240} grid x={{ type: 'band', label: '' }} y={{ label: 'Residual' }}>
+    <Plot zoom="box" height={240} grid x={{ type: 'band', label: '' }} y={{ label: 'Residual' }}>
       <BoxY data={pts} x="panel" y="resid" fill="#bcd4ec" tickMedian={{ stroke: 'var(--pkv-ink)', strokeWidth: 2 }} />
       <RuleY y={0} stroke="red" strokeDasharray="4 3" />
     </Plot>

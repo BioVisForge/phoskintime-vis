@@ -14,6 +14,9 @@ For PhosKinTime 0.7.0 (bundle contract 1.1), vendored from `581021b`.
 - **panels:** Profile likelihood shows the threshold, interval limits, near-converged and unconverged refits, six parameters at a time
 - **ui:** Estimates tile on the overview; PhosKinTime DOI and fitted SBML model in the inspector; kinase activity `rhs_pchip`
 - **compare:** Identifiability labels of both runs in the CSV and a note on the parameter changes
+- **core:** Full contract check before a bundle opens (columns, dtypes, nulls, sizes, order hashes, every table present or declared missing); a failing bundle is refused, with "Open unverified", a red banner and UNVERIFIED in every export
+- **panels:** Multistart diagnostics, residual diagnostics, residuals per time, fit per state, data coverage, kinase → site network, kinase contributions per site (bundles of schema 1.1; parity with libroadrunner on all four model families); run provenance on the overview
+- **tikz:** Caption and data CSV beside every figure; colour-bar position, cell labels and pasting the settings line in the paper layout
 - **fixtures:** `network-v11` spec fixture and a bundle written by PhosKinTime (`tests/fixtures/upstream-1.1/`)
 
 ### Changed
@@ -25,6 +28,9 @@ For PhosKinTime 0.7.0 (bundle contract 1.1), vendored from `581021b`.
 
 - **contracts:** `sync-contracts` reads the schemas in PhosKinTime's `phoskintime/` package
 - **ui:** The second plot of a two-column row no longer spills out of its card; the inspector starts closed on narrow windows
+- **panels:** Parameter bounds in the parallel coordinates and What-if come from the best-fit rows; per-start rows, which have none, overwrote them
+- **tikz:** Colour-bar ticks of the as-on-screen export compile for ranges like ±0.1
+- **ci:** The upstream contract workflow is valid YAML again
 - **export:** A panel with nothing to draw says why instead of timing out after 90 s; "export all" skips it and lists it in `not-exported.txt`
 - **ci:** The upstream contract check generates, verifies and tests PhosKinTime's own bundles
 

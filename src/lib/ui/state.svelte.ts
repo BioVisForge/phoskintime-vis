@@ -1,4 +1,4 @@
-import { LoadedBundle } from '../model/bundle'
+import { BundleRefused, LoadedBundle } from '../model/bundle'
 import { ContractError } from '../contracts/index'
 import type { DataSource } from '../sources/types'
 import type { Format } from '../export/formats'
@@ -10,6 +10,8 @@ export interface LoadError {
   message: string
   kind: string
   details: string[]
+  /** Set when the bundle was refused for integrity problems: opens it anyway, unverified. */
+  openUnverified?: () => Promise<void>
 }
 
 /** Navigation by scientific question. */
@@ -53,7 +55,8 @@ class AppState {
   compareB = $state<string | null>(null)
   /** Draw many-line panels on canvas instead of SVG. */
   rawLines = $state(false)
-  verifyProgress = $state<Record<string, string>>({})
+  /** Files checked so far, while a bundle is being opened. */
+  checking = $state<string | null>(null)
   engineFlag = $state(typeof location !== 'undefined' && new URLSearchParams(location.search).get('engine') === 'mock')
 
   route = $state<Route>({ section: 'overview', panel: null, params: {} })
@@ -150,28 +153,38 @@ class AppState {
     return this.bundles.find((b) => b.meta.bundleId === id)
   }
 
-  async open(source: DataSource): Promise<LoadedBundle | null> {
+  /** Check and open a bundle; integrity problems refuse it, with an "Open unverified" action. */
+  async open(source: DataSource, opts: { unverified?: boolean } = {}): Promise<LoadedBundle | null> {
     try {
-      const b = await LoadedBundle.open(source)
-      if (this.bundles.some((x) => x.meta.bundleId === b.meta.bundleId)) {
+      const b = await LoadedBundle.open(source, { unverified: opts.unverified, onProgress: (d, n) => (this.checking = `Checking ${source.label}: ${d}/${n} files`) })
+      if (this.bundles.some((x) => x.meta.bundleId === b.meta.bundleId && x.verifyState === b.verifyState)) {
         this.activeId = b.meta.bundleId
         return this.byId(b.meta.bundleId) ?? null
       }
-      this.bundles = [...this.bundles, b]
+      this.bundles = [...this.bundles.filter((x) => x.meta.bundleId !== b.meta.bundleId), b]
       this.activeId = b.meta.bundleId
       if (!this.compareA) this.compareA = b.meta.bundleId
-      else if (!this.compareB) this.compareB = b.meta.bundleId
+      else if (!this.compareB && this.compareA !== b.meta.bundleId) this.compareB = b.meta.bundleId
       b.prefetch('trajectories')
-      this.verifyProgress[b.meta.bundleId] = 'checking…'
-      b.verify((d, n) => (this.verifyProgress[b.meta.bundleId] = `checking ${d}/${n}`)).then(() => {
-        this.verifyProgress[b.meta.bundleId] = b.verifyState
-        this.bundles = [...this.bundles] // refresh badges
-      })
       return b
     } catch (e) {
       const ce = e instanceof ContractError ? e : null
-      this.errors = [...this.errors, { label: source.label, message: (e as Error).message, kind: ce?.kind ?? 'error', details: ce?.details ?? [] }]
+      const refused = e instanceof BundleRefused ? e : null
+      const err: LoadError = {
+        label: source.label,
+        message: (e as Error).message,
+        kind: refused ? 'refused' : (ce?.kind ?? 'error'),
+        details: refused ? refused.problems.map((p) => p.message) : (ce?.details ?? []),
+      }
+      if (refused)
+        err.openUnverified = async () => {
+          this.errors = this.errors.filter((x) => x.label !== err.label || x.kind !== 'refused')
+          await this.open(source, { unverified: true })
+        }
+      this.errors = [...this.errors, err]
       return null
+    } finally {
+      this.checking = null
     }
   }
 

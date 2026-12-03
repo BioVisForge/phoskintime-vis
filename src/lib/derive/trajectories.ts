@@ -123,7 +123,9 @@ function credible_(values: ArrayLike<number>) {
 }
 
 export const bestRows = timed('shaping', 'bestRows', bestRows_)
-export const gofPoints = timed('shaping', 'gofPoints', gofPoints_)
+const pointsOf = new WeakMap<Table, GofPoint[]>()
+/** Memoised: several panels of one section ask for the same points. Callers must not change the array. */
+export const gofPoints = timed('shaping', 'gofPoints', (t: Table) => pointsOf.get(t) ?? pointsOf.set(t, gofPoints_(t)).get(t)!)
 export const gofByLayer = timed('transform', 'gofByLayer', gofByLayer_)
 export const klFromTrajectories = timed('transform', 'klFromTrajectories', klFromTrajectories_)
 export const posteriorColumn = timed('shaping', 'posteriorColumn', posteriorColumn_)

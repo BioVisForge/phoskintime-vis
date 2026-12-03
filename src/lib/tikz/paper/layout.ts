@@ -60,6 +60,8 @@ export interface ColorbarLayout {
   height: number
   ticks: Tick[]
   title: string
+  /** below the grid, running left to right */
+  horizontal: boolean
 }
 
 export interface Layout {
@@ -301,16 +303,19 @@ function layoutGrid(m: FigureModel, s: Settings, columns: number, opts: { title:
   }
   const lg = legendPos === 'none' ? null : legendGrid(m.legend, fonts.legend, legendPos === 'right' ? W * 0.3 : W - 2, s.legendColumns, legendPos === 'right' || legendPos === 'inside')
 
+  const cbarW = 3
   let cbarTicks: Tick[] = []
   let cbarExp = 0
   let cbarRight = 0
-  const cbarW = 3
+  const cbarBelow = !!colorbarColor && s.colorbar === 'bottom'
+  const cbarLength = Math.min(60, W - 4)
+  const cbarBottomH = cbarBelow ? cbarW + TICK_PAD + lineHeight(fonts.tick) + (colorbarColor!.label ? GAP + lineHeight(fonts.label) : 0) + 2 : 0
   if (colorbarColor) {
     const axis: AxisModel = { kind: 'linear', domain: colorbarColor.domain, label: colorbarColor.label }
-    const t = numericTicks(axis, 35, false, fonts.tick, 4)
+    const t = numericTicks(axis, cbarBelow ? cbarLength : 35, cbarBelow, fonts.tick, 4)
     cbarTicks = t.ticks
     cbarExp = t.exp
-    cbarRight = 2 + cbarW + TICK_PAD + Math.max(...cbarTicks.map((k) => textWidth(k.label, fonts.tick))) + (colorbarColor.label ? GAP + lineHeight(fonts.label) : 0)
+    if (!cbarBelow) cbarRight = 2 + cbarW + TICK_PAD + Math.max(...cbarTicks.map((k) => textWidth(k.label, fonts.tick))) + (colorbarColor.label ? GAP + lineHeight(fonts.label) : 0)
   }
   const legendRight = legendPos === 'right' && lg ? lg.width + 2 : 0
   const rightReserve = Math.max(1.5, cbarRight + legendRight)
@@ -334,7 +339,7 @@ function layoutGrid(m: FigureModel, s: Settings, columns: number, opts: { title:
   const approxW = Math.max(20, (W - rightReserve) / columns - 14)
   const bandRows = Math.max(0, ...m.cells.map((c) => (c.y.kind === 'band' ? (c.y.categories?.length ?? 0) : 0)))
   const legendTopH = (legendPos === 'top' || legendPos === 'bottom') && lg ? lg.height + 1.5 : 0
-  const gridMaxH = (maxHeightMm - titleH - legendTopH) / nrows
+  const gridMaxH = (maxHeightMm - titleH - legendTopH - cbarBottomH) / nrows
   const wanted = (w: number) => Math.max(18, bandRows ? Math.min(gridMaxH - 16, Math.max(25, bandRows * lineHeight(fonts.tick) * 1.15)) : Math.min(gridMaxH - 14, w * aspect(m.cells[0])))
   const solve = (assumedH: number, edge: number) => {
     let cellH = assumedH
@@ -346,7 +351,9 @@ function layoutGrid(m: FigureModel, s: Settings, columns: number, opts: { title:
     return { ticks: t.ticks, extent: Math.max(0, ...t.ticks.map((k) => textWidth(k.label, fonts.tick))), notes: [] as string[] }
   })
   const yTitleLines = m.cells.map((c) => (yTitle(c) ? wrap(yTitle(c), cellH, fonts.label) : []))
-  const leftOf = (i: number) => (showY(i) ? yParts[i].extent + TICK_PAD + (yTitleLines[i].length ? GAP + rows(yTitleLines[i], fonts.label) : 0) + 0.5 : 1)
+  // without an axis title nothing separates the tick labels from the page edge, and pdfLaTeX's Helvetica
+  // runs up to ~7 % wider than the metrics used here (long labels in capitals with underscores)
+  const leftOf = (i: number) => (showY(i) ? yParts[i].extent + TICK_PAD + (yTitleLines[i].length ? GAP + rows(yTitleLines[i], fonts.label) : 0.08 * yParts[i].extent) + 0.5 : 1)
   const colLeft = Array.from({ length: columns }, (_, col) => Math.max(...m.cells.map((_, i) => (i % columns === col ? leftOf(i) : 0))))
   const left = colLeft[0]
   let hsep = columns > 1 ? Math.max(3, ...colLeft.slice(1).map((v) => v + 2.5)) : 0
@@ -378,7 +385,7 @@ function layoutGrid(m: FigureModel, s: Settings, columns: number, opts: { title:
   const above = Math.max(0, ...cellTitles.map((l) => (l.length ? rows(l, fonts.label) + GAP : 0)))
   const belowMax = Math.max(...m.cells.map((_, i) => below(i)))
   const vsep = nrows > 1 ? Math.max(3, Math.max(...m.cells.map((_, i) => (i + columns < n ? below(i) : 0))) + above + 2) : 0
-  const fixed = titleH + legendTopH + Math.max(above, lineHeight(fonts.tick) / 2 + 0.5) + belowMax + vsep * (nrows - 1)
+  const fixed = titleH + legendTopH + cbarBottomH + Math.max(above, lineHeight(fonts.tick) / 2 + 0.5) + belowMax + vsep * (nrows - 1)
   // never taller than the target
   cellH = Math.max(12, Math.min(cellH, (maxHeightMm - fixed) / nrows))
 
@@ -435,7 +442,7 @@ function layoutGrid(m: FigureModel, s: Settings, columns: number, opts: { title:
     const entries: NonNullable<Layout['legend']>['entries'] = []
     let lx = Math.max(0, (W - lg.width) / 2)
     let ly = titleH
-    if (legendPos === 'bottom') ly = pageHeight - lg.height
+    if (legendPos === 'bottom') ly = pageHeight - lg.height - cbarBottomH
     if (legendPos === 'right') {
       lx = W - legendRight + 1
       ly = gridTop
@@ -459,14 +466,22 @@ function layoutGrid(m: FigureModel, s: Settings, columns: number, opts: { title:
 
   // ---- colour bar
   let colorbar: Layout['colorbar'] = null
-  if (colorbarColor) {
+  if (colorbarColor && cbarBelow) {
+    const left = (W - cbarLength) / 2
+    const top = pageHeight - cbarBottomH + 1.5
+    const title = [plainLabel(colorbarColor.label), cbarExp ? `(×10^${cbarExp})` : ''].filter(Boolean).join(' ')
+    colorbar = { left, top, width: cbarLength, height: cbarW, ticks: cbarTicks, title, color: colorbarColor, horizontal: true }
+    const ty = top + cbarW + TICK_PAD + lineHeight(fonts.tick) / 2
+    for (const t of cbarTicks) if (t.label) box('cbar-tick', t.label, left + t.at * cbarLength, ty, fonts.tick)
+    if (title) box('cbar-label', title, W / 2, ty + lineHeight(fonts.tick) / 2 + GAP + lineHeight(fonts.label) / 2, fonts.label)
+  } else if (colorbarColor) {
     const first = cells[0]
     const gridH = nrows * cellH + vsep * (nrows - 1)
     const height = Math.min(gridH, 60)
     const cl = W - rightReserve + 2
     const top = first.top + (gridH - height) / 2
     const title = [plainLabel(colorbarColor.label), cbarExp ? `(×10^${cbarExp})` : ''].filter(Boolean).join(' ')
-    colorbar = { left: cl, top, width: cbarW, height, ticks: cbarTicks, title, color: colorbarColor }
+    colorbar = { left: cl, top, width: cbarW, height, ticks: cbarTicks, title, color: colorbarColor, horizontal: false }
     for (const t of cbarTicks) if (t.label) box('cbar-tick', t.label, cl + cbarW + TICK_PAD + textWidth(t.label, fonts.tick) / 2, top + (1 - t.at) * height, fonts.tick)
     if (title) {
       const tx = cl + cbarW + TICK_PAD + Math.max(...cbarTicks.map((k) => textWidth(k.label, fonts.tick))) + GAP + lineHeight(fonts.label) / 2
@@ -474,7 +489,8 @@ function layoutGrid(m: FigureModel, s: Settings, columns: number, opts: { title:
     }
   }
 
-  placeAnnotations(m, cells, fonts, boxes, notes)
+  placeAnnotations(s.cellLabels === 'never' ? { ...m, cells: m.cells.map((c) => ({ ...c, annotations: c.annotations.filter((a) => !a.inCell) })) } : m, cells, fonts, boxes, notes)
+  if (s.cellLabels === 'never' && m.cells.some((c) => c.annotations.some((a) => a.inCell))) notes.push('cell values left out on request (the data files hold every value)')
 
   if (pageHeight > maxHeightMm + 0.5) notes.push(`the figure is ${pageHeight.toFixed(0)} mm tall, more than the ${maxHeightMm} mm of this target; choose a larger target or more grid columns`)
 

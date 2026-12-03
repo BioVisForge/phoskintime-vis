@@ -18,8 +18,11 @@ export interface ExportFile {
 }
 
 export function provenanceOf(t: ExportTarget): Provenance {
-  return { bundleIds: t.bundleIds, commits: t.commits, panelId: t.id, viewerVersion: typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : 'dev', exportDate: new Date().toISOString() }
+  return { bundleIds: t.bundleIds, commits: t.commits, panelId: t.id, unverified: t.unverified, viewerVersion: typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : 'dev', exportDate: new Date().toISOString() }
 }
+
+export const UNVERIFIED_NOTE = 'UNVERIFIED: a source bundle failed its integrity checks and was opened anyway.'
+export const unverifiedNote = (t: ExportTarget) => (t.unverified ? [UNVERIFIED_NOTE] : [])
 
 export function rasterNote(r: Rendered, dpi: number): string[] {
   const layers = [...r.host.querySelectorAll('[data-raster-layer]')]
@@ -29,7 +32,7 @@ export function rasterNote(r: Rendered, dpi: number): string[] {
 }
 
 function compose(t: ExportTarget, r: Rendered, s: ExportSettings, embedFont = true): Composed {
-  return span('export compose', t.id, () => composeSvg(r.figure, s, { title: t.title, caption: t.caption, provenance: provenanceOf(t), notes: [...rasterNote(r, s.dpi), ...viewNote(t, s)] }, embedFont))
+  return span('export compose', t.id, () => composeSvg(r.figure, s, { title: t.title, caption: t.caption, provenance: provenanceOf(t), notes: [...unverifiedNote(t), ...rasterNote(r, s.dpi), ...viewNote(t, s)] }, embedFont))
 }
 
 /** "Export current view": the caption states the ranges shown (nothing when no plot is zoomed). */
@@ -99,9 +102,9 @@ export async function svgToPdf(c: Composed, t: ExportTarget, prov: Provenance): 
     el.remove()
   }
   doc.setProperties({
-    title: `${t.title} (${prov.panelId})`,
+    title: `${prov.unverified ? 'UNVERIFIED ' : ''}${t.title} (${prov.panelId})`,
     subject: provenanceText(prov),
-    keywords: `bundle_id=${prov.bundleIds.join(',')}; phoskintime_commit=${prov.commits.join(',')}; panel_id=${prov.panelId}; viewer=${prov.viewerVersion}`,
+    keywords: `bundle_id=${prov.bundleIds.join(',')}; phoskintime_commit=${prov.commits.join(',')}; panel_id=${prov.panelId}; viewer=${prov.viewerVersion}${prov.unverified ? '; integrity=UNVERIFIED' : ''}`,
     creator: `PhosKinTime-Vis ${prov.viewerVersion}`,
   })
   return new Uint8Array(doc.output('arraybuffer'))
@@ -111,6 +114,7 @@ export function csvWithHeader(t: ExportTarget, prov: Provenance, rows: Record<st
   const cols = rows.length ? Object.keys(rows[0]) : []
   const header = [
     `# PhosKinTime-Vis export: ${t.title}`,
+    ...(prov.unverified ? [`# ${UNVERIFIED_NOTE}`] : []),
     `# panel_id: ${prov.panelId}`,
     `# bundle_id: ${prov.bundleIds.join(' vs ')}`,
     `# phoskintime_commit: ${prov.commits.join(' vs ')}`,

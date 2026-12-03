@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { bestBounds } from '../../derive/bounds'
   import { usePanelState } from '../../ui/panelState'
   import { untrack } from 'svelte'
   import { Plot, Line, Dot, normalizeParallelX } from '../../plot'
@@ -6,7 +7,6 @@
   import type { Table } from '../../model/types'
   import { loadPosterior } from './posterior'
   import { npyIndex } from '../../io/npy'
-  import { num, str } from '../../transforms/table'
   import { paramLabel, CANVAS_MIN } from '../common'
   import Loading from '../Loading.svelte'
 
@@ -24,13 +24,7 @@
       pt = t
     })
   })
-  const bounds = $derived.by(() => {
-    const m = new Map<string, { lo: number; hi: number }>()
-    if (!pt) return m
-    const N = str(pt, 'name'), LO = num(pt, 'lower'), HI = num(pt, 'upper')
-    for (let i = 0; i < pt.rows; i++) m.set(N[i]!, { lo: LO[i], hi: HI[i] })
-    return m
-  })
+  const bounds = $derived(pt ? bestBounds(pt) : new Map<string, { lo: number; hi: number }>())
   const groups = $derived([...new Set(bundle.meta.parameters.map((p) => p.group).filter(Boolean))] as string[])
   const g = $derived(groups.includes(group) ? group : groups[0])
   const rows = $derived.by(() => {
