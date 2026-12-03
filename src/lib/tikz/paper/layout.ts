@@ -349,17 +349,29 @@ function layoutGrid(m: FigureModel, s: Settings, columns: number, opts: { title:
   const leftOf = (i: number) => (showY(i) ? yParts[i].extent + TICK_PAD + (yTitleLines[i].length ? GAP + rows(yTitleLines[i], fonts.label) : 0) + 0.5 : 1)
   const colLeft = Array.from({ length: columns }, (_, col) => Math.max(...m.cells.map((_, i) => (i % columns === col ? leftOf(i) : 0))))
   const left = colLeft[0]
-  const hsep = columns > 1 ? Math.max(3, ...colLeft.slice(1).map((v) => v + 2.5)) : 0
-  const cellW = (W - left - edge - hsep * (columns - 1)) / columns
-  if (cellW < 15) throw new NarrowGrid(`${columns} columns do not fit ${W} mm; choose fewer columns or a wider target`)
-  cellH = wanted(cellW)
-
-  const xParts = m.cells.map((c) => {
-    if (c.x.hidden) return { ticks: [] as Tick[], rotate: 0 as const, extent: 0, notes: [] as string[] }
-    if (c.x.kind === 'band') return bandTicks(c.x, cellW, true, fonts.tick, 28, s.rotate, plainLabel(c.x.label) || 'Column labels')
-    const t = numericTicks(c.x, cellW, true, fonts.tick, s.xTicks)
-    return { ticks: t.ticks, rotate: (s.rotate ?? 0) as 0 | 45 | 90, extent: s.rotate ? Math.max(0, ...t.ticks.map((k) => textWidth(k.label, fonts.tick))) * (s.rotate === 90 ? 1 : Math.SQRT1_2) + (s.rotate === 45 ? lineHeight(fonts.tick) * Math.SQRT1_2 : 0) : lineHeight(fonts.tick), notes: [] as string[] }
-  })
+  let hsep = columns > 1 ? Math.max(3, ...colLeft.slice(1).map((v) => v + 2.5)) : 0
+  const fitColumns = () => {
+    const cellW = (W - left - edge - hsep * (columns - 1)) / columns
+    if (cellW < 15) throw new NarrowGrid(`${columns} columns do not fit ${W} mm; choose fewer columns or a wider target`)
+    cellH = wanted(cellW)
+    const xParts = m.cells.map((c) => {
+      if (c.x.hidden) return { ticks: [] as Tick[], rotate: 0 as const, extent: 0, notes: [] as string[] }
+      if (c.x.kind === 'band') return bandTicks(c.x, cellW, true, fonts.tick, 28, s.rotate, plainLabel(c.x.label) || 'Column labels')
+      const t = numericTicks(c.x, cellW, true, fonts.tick, s.xTicks)
+      return { ticks: t.ticks, rotate: (s.rotate ?? 0) as 0 | 45 | 90, extent: s.rotate ? Math.max(0, ...t.ticks.map((k) => textWidth(k.label, fonts.tick))) * (s.rotate === 90 ? 1 : Math.SQRT1_2) + (s.rotate === 45 ? lineHeight(fonts.tick) * Math.SQRT1_2 : 0) : lineHeight(fonts.tick), notes: [] as string[] }
+    })
+    return { cellW, xParts }
+  }
+  let { cellW, xParts } = fitColumns()
+  // x labels at the edges of neighbouring cells stick out into the gap between them: widen it to hold both
+  for (let pass = 0; pass < 3 && columns > 1; pass++) {
+    const stick = (i: number, side: 'left' | 'right') =>
+      Math.max(0, ...xParts[i].ticks.filter((t) => t.label).map((t) => (xParts[i].rotate === 0 ? textWidth(t.label, fonts.tick) / 2 : lineHeight(fonts.tick) / 2) - (side === 'left' ? t.at : 1 - t.at) * cellW))
+    const needed = Math.max(0, ...m.cells.map((_, i) => (i % columns < columns - 1 && i + 1 < n && showX(i) && showX(i + 1) ? stick(i, 'right') + stick(i + 1, 'left') + 1 : 0)))
+    if (needed <= hsep + 0.01) break
+    hsep = needed
+    ;({ cellW, xParts } = fitColumns())
+  }
   const xTitleLines = m.cells.map((c) => (xTitle(c) ? wrap(xTitle(c), cellW, fonts.label) : []))
   const cellTitles = m.cells.map((c) => (c.title ? wrap(plainLabel(c.title), cellW, fonts.label) : []))
   const below = (i: number) => (showX(i) ? xParts[i].extent + xPad(fonts.tick) + (xTitleLines[i].length ? GAP + rows(xTitleLines[i], fonts.label) : 0) + 0.5 : 1)
