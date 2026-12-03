@@ -21,6 +21,9 @@ const CASES: Record<string, FigureModel> = {
   'six facets with a legend': model(Array.from({ length: 6 }, (_, i) => cell({ title: `Facet number ${i}`, x: axis({ domain: [0, 120000] }), y: axis({ domain: [0, 0.00042], label: 'A rather long axis title that needs wrapping' }) })), {
     legend: Array.from({ length: 12 }, (_, i) => ({ label: `series with a name ${i}`, color: '#0072B2', kind: 'line' as const, index: i })),
   }),
+  // small multiples whose first and last ticks sit on the frame: neighbours must not collide
+  'facets with ticks at the edges': model(Array.from({ length: 6 }, (_, i) => cell({ title: `g${i}`, x: axis({ domain: [0.01, 0.03], label: 'value' }) }))),
+  'log facets': model(Array.from({ length: 6 }, (_, i) => cell({ title: `p${i}`, x: axis({ kind: 'log', domain: [1e-4, 10], label: 'grid value' }) }))),
   'log and heatmap values': model([cell({ x: band(['a', 'b', 'c'], 'x'), y: band(['p', 'q'], 'y'), color: { domain: [-1, 1], diverging: true, label: 'r', at: () => '#000000' }, annotations: [{ x: 0, y: 0, text: '0.50', anchor: 'middle', dyPx: 0, inCell: true }] }), cell({ x: axis({ kind: 'log', domain: [1e-3, 1e4] }) })]),
 }
 

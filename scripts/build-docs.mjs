@@ -37,7 +37,7 @@ const vite = await createServer({ server: { middlewareMode: true, hmr: false }, 
 const { PANELS } = await vite.ssrLoadModule('/src/lib/panels/registry.ts')
 await vite.close()
 let panels = banner('src/lib/panels/registry.ts') + `# Panels\n\n${PANELS.length} panels. A panel is drawn when the bundle has the tables it needs.\n`
-for (const [workflow, title] of [['protwise', 'protwise'], ['networkmodel', 'networkmodel'], ['any', 'Any workflow']]) {
+for (const [workflow, title] of [['protwise', 'protwise (legacy: PhosKinTime 0.7.0 no longer writes protwise bundles; older ones still open)'], ['networkmodel', 'networkmodel'], ['any', 'Any workflow']]) {
   const list = PANELS.filter((p) => p.workflow === workflow)
   if (!list.length) continue
   panels += `\n## ${title}\n\n` + table(['Panel', 'What it shows', 'Needs', 'Coverage'], list.map((p) => [`**${p.title}**<br>\`${p.id}\``, p.description, [...p.requires.map((r) => `\`${r.table}\``), ...(p.arrays ?? []).map((a) => `array \`${a}\``)].join(', '), p.coverage]))
@@ -45,11 +45,11 @@ for (const [workflow, title] of [['protwise', 'protwise'], ['networkmodel', 'net
 write('website/guide/panels.md', panels)
 
 // bundle schema, from the contract files
-const dir = 'contracts/phoskintime/1.0-draft'
+const dir = 'contracts/phoskintime/1.1'
 const manifest = JSON.parse(read(`${dir}/manifest.schema.json`))
 const tables = JSON.parse(read(`${dir}/tables.json`))
 const typeOf = (v) => v.$ref?.split('/').pop() ?? (Array.isArray(v.type) ? v.type.join(' or ') : v.type) ?? (v.enum ? 'enum' : '')
-let schema = banner(dir) + `# Bundle schema 1.0 (DRAFT)\n\n!!! warning\n    ${manifest.description}\n\n## manifest.json\n\n`
+let schema = banner(dir) + `# Bundle schema 1.1\n\nPhosKinTime's published contract, vendored from [bibymaths/phoskintime](https://github.com/bibymaths/phoskintime). ${manifest.description}\n\nThe viewer also reads [1.0](${REPO}/tree/main/contracts/phoskintime/1.0), and legacy protwise bundles with a [frozen draft](${REPO}/tree/main/contracts/phoskintime/1.0-draft).\n\n## manifest.json\n\n`
 schema += table(['Field', 'Type', 'Required', 'Notes'], Object.entries(manifest.properties).map(([k, v]) => [`\`${k}\``, typeOf(v), manifest.required.includes(k) ? 'yes' : '', v.description]))
 schema += `\nFull JSON Schema: [manifest.schema.json](${REPO}/blob/main/${dir}/manifest.schema.json).\n\n## Tables\n`
 for (const [name, t] of Object.entries(tables.tables)) {

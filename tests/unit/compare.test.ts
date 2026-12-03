@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { alignParameters, alignTrajectories, compareMetrics, issueDiff, sortDeltas } from '../../src/lib/transforms/compare'
+import { compareRuns } from '../../src/lib/derive/compare'
+import { deltasCsv } from '../../src/lib/compare/report'
+import { LoadedBundle } from '../../src/lib/model/bundle'
+import { fixtureSource, haveFixtures } from './helpers'
 
 describe('comparison alignment', () => {
   const A = [{ name: 'p1', value: 1 }, { name: 'p2', value: 2 }, { name: 'p3', value: 0 }]
@@ -42,5 +46,26 @@ describe('comparison alignment', () => {
   it('known-issue difference', () => {
     expect(issueDiff(['N5', 'N7', 'N1'], ['N1'])).toMatchObject({ onlyA: ['N5', 'N7'], onlyB: [], both: ['N1'] })
     expect(issueDiff(null, ['N1']).available).toBe(false)
+  })
+})
+
+describe.skipIf(!haveFixtures)('identifiability travels with compared parameters (contract 1.1)', () => {
+  it('pairs the label of each run and counts pairs that are not estimates in both', async () => {
+    const b = await LoadedBundle.open(fixtureSource('network-v11'))
+    const c = await compareRuns(b, b)
+    const prior = c.params.pairs.find((p) => p.name === 'C_i[G001]')!
+    expect(prior.identA).toBe('estimate (two-sided); fitted value set by the prior')
+    expect(prior.estimateA).toBe(false)
+    expect(c.params.pairs.find((p) => p.name === 'A_i[G001]')!.estimateB).toBe(true)
+    expect(c.params.pairs.filter((p) => p.estimateA && p.estimateB)).toHaveLength(3)
+    const csv = deltasCsv(c).split('\n')
+    expect(csv.find((l) => l.includes('identifiability_a'))).toBeTruthy()
+    expect(csv.find((l) => l.startsWith('parameter,C_i[G001],'))).toContain('estimate (two-sided); fitted value set by the prior')
+  })
+  it('says nothing about identifiability for bundles without the columns', async () => {
+    const b = await LoadedBundle.open(fixtureSource('network'))
+    const c = await compareRuns(b, b)
+    expect(c.params.pairs[0].estimateA).toBeNull()
+    expect(c.params.pairs[0].identA).toBeNull()
   })
 })

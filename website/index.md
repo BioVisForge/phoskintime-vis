@@ -31,7 +31,6 @@ scientific fix.
 | **Publish figures** | PNG, vector PDF, SVG, CSV and TikZ/PGFPlots at journal widths |
 | **Work privately** | one HTML file, works offline, nothing is uploaded |
 
-!!! warning "Draft contract"
-    PhosKinTime has not published a bundle format yet. The viewer reads a **draft** schema (1.0)
-    written in this project, and all example data is synthetic. See
-    [Bundle schema](reference/bundle-schema.md).
+!!! info "Bundle contract"
+    The viewer reads PhosKinTime's published bundle contracts 1.0 and 1.1 (PhosKinTime 0.7.0). All
+    example data here is synthetic. See [Bundle schema](reference/bundle-schema.md).

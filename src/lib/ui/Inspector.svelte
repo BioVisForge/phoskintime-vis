@@ -25,7 +25,9 @@
         <dt>workflow</dt><dd>{m.workflows.join(', ')}</dd>
         <dt>model</dt><dd>{m.modelId}{m.modelVariant ? ` / ${m.modelVariant}` : ''}</dd>
         <dt>config</dt><dd><code title={m.configSha256}>{m.configSha256.slice(0, 12)}</code></dd>
-        <dt>schema</dt><dd>{m.schemaVersion} via {b.contract}{b.draft ? ' (DRAFT)' : ''}</dd>
+        <dt>schema</dt><dd>{m.schemaVersion}{b.draft ? ' (DRAFT contract)' : b.contract !== m.schemaVersion ? ` (checked as ${b.contract})` : ''}</dd>
+        {#if m.doi}<dt>DOI</dt><dd><a href={`https://doi.org/${m.doi}`} target="_blank" rel="noreferrer">{m.doi}</a></dd>{/if}
+        {#if m.files.some((f) => f.path === 'provenance/model/model.xml')}<dt>fitted model</dt><dd><code>provenance/model/model.xml</code> (SBML)</dd>{/if}
       </dl>
       {#if bad.length}<p class="mismatch" data-testid="mismatch-list">Files that do not match the manifest: {#each bad as c}<code>{c.path}</code>{c.error ? ` (${c.error})` : ''} {/each}</p>{/if}
     </section>

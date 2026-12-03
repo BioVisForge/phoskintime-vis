@@ -34,5 +34,11 @@ Robust σ
 Parity
 :   How a panel relates to the PhosKinTime plotting function it replaces.
 
+Identifiability
+:   Whether the data limit a parameter on both sides, on one side or not at all.
+
+Data-only profile
+:   The best data fit, without the prior, at each fixed value of one parameter.
+
 Known issues
 :   Problems PhosKinTime had on record at the commit that produced the run.

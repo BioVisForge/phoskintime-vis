@@ -87,8 +87,19 @@ were discarded, and the e2e helpers have longer limits for it.
   test runner; stock Firefox untested).
 - Safari is untested.
 
-## Still blocked on upstream (PhosKinTime)
+## Bundle contract 1.1 (2026-12-03, branch `feat/bundle-contract-1.1`)
 
-`phoskintime bundle` and a published schema; manifest fields `known_issues_open`,
-`fold_change_baseline`, parameter `label`/`group`/`unit`; data not saved by PhosKinTime (see
-`docs/upstream-proposals.md`); `pktengine`.
+PhosKinTime 0.7.0 contracts 1.0 and 1.1 vendored from `581021b` (not yet on upstream `global`):
+**re-run `npm run sync-contracts` once it is merged and tagged**, and regenerate
+`tests/fixtures/upstream-1.1/`. The 1.0 draft is frozen, for legacy protwise bundles only (removing
+protwise altogether is an open decision). New: `src/lib/derive/identifiability.ts`, the
+Identifiability panel, `network-v11` fixture. Experiment bundles and the browser engine are a
+proposal only (`docs/design/EXPERIMENTS_AND_BROWSER_ENGINE.md`); it needs the owner's decisions on
+the new dependency, the LGPL parts of `engine.wasm` and a second build.
+
+The `upstream-contract` workflow checks out upstream `global`, which does not have 0.7.0 yet.
+
+## Waiting on upstream
+
+See `docs/upstream-proposals.md` (identifiability vocabulary, synthetic fixture, experiment bundle
+contract, browser engine inputs, parameter labels and units).

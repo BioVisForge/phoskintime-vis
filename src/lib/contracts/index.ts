@@ -34,15 +34,17 @@ export function applyContract(manifest: unknown): ContractResult {
       'unsupported-version',
     )
   }
-  const validate = validators[adapter.contract] as ((d: unknown) => boolean) & { errors?: { instancePath: string; message?: string }[] | null }
-  if (!validate) throw new ContractError(`No vendored schema for contract ${adapter.contract}.`, 'invalid-manifest')
-  if (!validate(m)) {
+  const choice = adapter.contractFor(m, v.minor)
+  const validate = validators[choice.contract] as ((d: unknown) => boolean) & { errors?: { instancePath: string; message?: string }[] | null }
+  if (!validate) throw new ContractError(`No vendored schema for contract ${choice.contract}.`, 'invalid-manifest')
+  const newer = v.minor > adapter.maxKnownMinor
+  // a published schema fixes bundle_schema to its own version: a newer minor is checked as the newest known one
+  if (!validate(newer ? { ...m, bundle_schema: `${v.major}.${adapter.maxKnownMinor}` } : m)) {
     const details = (validate.errors ?? []).map((e) => `${e.instancePath || '/'} ${e.message ?? ''}`.trim())
-    throw new ContractError(`manifest.json does not match bundle schema ${adapter.contract}.`, 'invalid-manifest', details)
+    throw new ContractError(`manifest.json does not match bundle schema ${choice.contract}.`, 'invalid-manifest', details)
   }
   const notices: string[] = []
-  if (adapter.draft) notices.push(`Validated against the DRAFT contract ${adapter.contract} (no upstream schema published yet).`)
-  if (v.minor > adapter.maxKnownMinor)
-    notices.push(`Bundle schema ${v.raw} is newer than this viewer knows (${v.major}.${adapter.maxKnownMinor}); unknown fields are ignored.`)
-  return { meta: adapter.toMeta(m), contract: adapter.contract, draft: adapter.draft, notices }
+  if (choice.notice) notices.push(choice.notice)
+  if (newer) notices.push(`Bundle schema ${v.raw} is newer than this viewer knows (${v.major}.${adapter.maxKnownMinor}); unknown fields are ignored.`)
+  return { meta: adapter.toMeta(m), contract: choice.contract, draft: choice.draft, notices }
 }

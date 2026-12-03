@@ -3,13 +3,23 @@ import type { VersionAdapter } from './types'
 
 const s = (v: unknown): string | null => (typeof v === 'string' ? v : null)
 
-/** bundle_schema 1.x (1.0-draft today; 1.1 adds resim/, which this adapter passes through as files). */
+/** PhosKinTime's published contracts, by minor. */
+const PUBLISHED = ['1.0', '1.1']
+
+/**
+ * bundle_schema 1.x. 1.1 adds table columns and provenance files; the manifest maps the same way.
+ * protwise never had a published contract (PhosKinTime removed it in 0.7.0, whose contracts allow
+ * networkmodel only), so the frozen phoskintime-vis draft is kept for 1.0 protwise bundles alone.
+ */
 export const adapterV1: VersionAdapter = {
   id: 'v1',
   major: 1,
-  maxKnownMinor: 1,
-  contract: '1.0-draft',
-  draft: true,
+  maxKnownMinor: PUBLISHED.length - 1,
+  contractFor(m, minor) {
+    if (minor === 0 && Array.isArray(m.workflows) && m.workflows.includes('protwise'))
+      return { contract: '1.0-draft', draft: true, notice: 'Legacy protwise bundle: checked against phoskintime-vis’s frozen 1.0 draft. PhosKinTime never published a schema for protwise.' }
+    return { contract: PUBLISHED[Math.min(minor, PUBLISHED.length - 1)], draft: false, notice: null }
+  },
   toMeta(m): BundleMeta {
     const files: FileEntry[] = (m.files ?? []).map((f: any) => ({
       path: f.path,
@@ -31,6 +41,7 @@ export const adapterV1: VersionAdapter = {
       gitCommit: m.producer.git_commit,
       gitBranch: s(m.producer.git_branch),
       repository: s(m.producer.repository),
+      doi: s(m.producer.doi),
       workflows: m.workflows,
       modelId: String(m.model.model_id),
       modelVariant: s(m.model.variant),

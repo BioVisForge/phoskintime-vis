@@ -53,6 +53,7 @@
   .chip { display: inline-flex; align-items: center; border: 1px solid var(--pkv-border); border-radius: 999px; background: var(--pkv-surface-2); white-space: nowrap; }
   .chip.active { border-color: var(--pkv-accent); box-shadow: 0 0 0 1px var(--pkv-accent); }
   .chip-main { display: inline-flex; gap: 6px; align-items: center; padding: 2px 4px 2px 10px; }
+  @media (max-width: 1100px) { .chip .wf { display: none; } }
   .chip code { background: transparent; color: var(--pkv-ink-2); }
   .wf { font-size: var(--pkv-text-xs); color: var(--pkv-ink-2); }
   .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--pkv-ink-3); }

@@ -39,6 +39,10 @@ export interface Rendered {
 
 const frame = () => new Promise<void>((r) => requestAnimationFrame(() => r()))
 
+/** The panel finished rendering without any plot (it says why in words): nothing to export. */
+export class NothingToDraw extends Error {}
+const EMPTY_AFTER_MS = 3000
+
 /** Mount the target offscreen in export mode and wait until it has finished drawing. */
 export async function renderOffscreen(t: ExportTarget, settings: ExportSettings, timeoutMs = 90_000): Promise<Rendered> {
   const host = document.createElement('div')
@@ -55,6 +59,7 @@ export async function renderOffscreen(t: ExportTarget, settings: ExportSettings,
   try {
     const t0 = performance.now()
     let lastSig = ''
+    let emptySince = 0
     for (;;) {
       await frame()
       const fig = (t.selector ? host.querySelector<HTMLElement>(t.selector) : host.querySelector<HTMLElement>('[data-export-root]')) ?? null
@@ -73,6 +78,13 @@ export async function renderOffscreen(t: ExportTarget, settings: ExportSettings,
           return { host, figure: fig, collector, report, destroy }
         }
       }
+      if (fig && !loading && marks === 0 && renderQueueIdle() && !drawsPending()) {
+        emptySince ||= performance.now()
+        if (performance.now() - emptySince > EMPTY_AFTER_MS) {
+          const why = fig.querySelector('p')?.textContent?.trim()
+          throw new NothingToDraw(`${t.title} has nothing to draw${why ? `: ${why}` : '.'}`)
+        }
+      } else emptySince = 0
       if (performance.now() - t0 > timeoutMs) throw new Error(`export render of ${t.id} timed out`)
     }
   } catch (e) {

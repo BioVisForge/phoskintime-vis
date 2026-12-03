@@ -19,9 +19,14 @@
       return { group: g, n: v.length, unit: bundle.meta.parameterGroups.find((x) => x.id === g)?.unit ?? null, h: histogram(v, bins) }
     }),
   )
+  const estimates = $derived.by(() => {
+    const recorded = params?.filter((p) => p.estimate !== null && p.estimate !== undefined) ?? []
+    if (!recorded.length) return ''
+    return `${recorded.filter((p) => p.estimate).length} of ${params!.length} best-fit values are estimates (two-sided data-only profile, not set by the prior); the histograms show all fitted values.`
+  })
   $effect(() => {
     report.rows = hists.flatMap((h) => h.h.map((b) => ({ group: h.group, ...b })))
-    report.notes = ['Best-fit values per parameter group, as Insights.run_parameter_diagnostics draws them (bins = min(30, max(5, ⌊√n⌋))). Group names, labels and units come from the manifest; missing labels show the raw group id.']
+    report.notes = ['Best-fit values per parameter group, as Insights.run_parameter_diagnostics draws them (bins = min(30, max(5, ⌊√n⌋))). Group names, labels and units come from the manifest; missing labels show the raw group id.', ...(estimates ? [estimates] : [])]
   })
 </script>
 

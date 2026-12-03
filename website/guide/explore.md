@@ -30,6 +30,23 @@ The **protein**, **psite** and **layer** selectors drive every panel that depend
 choice is kept in the page address, so a copied link shows the same view. **Copy deep link** in a
 panel's menu links straight to that panel.
 
+## Identifiability
+
+Bundles of schema 1.1 say how well each parameter is determined by the data alone. **Parameters →
+Identifiability** shows the label as PhosKinTime wrote it, the interval of the data-only profile,
+the data-only optimum and the fitted value.
+
+| You see | It means |
+|---|---|
+| **estimate** (filled dot) | `estimate (two-sided)`: limited on both sides by the data. Nothing else is an estimate |
+| *fitted value set by the prior* | the prior holds the fit outside what the data support: not an estimate, whatever the interval |
+| *no lower limit*, *no upper limit* (dashed line) | the profile stays below the threshold up to the optimiser bound |
+| *side not assessed* (no line) | the profile did not establish anything on that side |
+| *(approximate: near-converged)* | a refit behind the label converged only approximately |
+
+Intervals come from a search and can be too narrow. **Uncertainty → Profile likelihood** draws the
+profiles with the threshold.
+
 ## Panel menu (⋯)
 
 - **Export PNG / PDF / SVG / CSV / TikZ** and **Export options…** (see [Export](export.md))

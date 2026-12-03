@@ -7,8 +7,7 @@
 
 # PhosKinTime-Vis
 
-**Documentation:** <https://biovisforge.github.io/phoskintime-vis/> (published by the manual `pages`
-workflow) · [Release notes](release-notes/) · [Changelog](CHANGELOG.md) ·
+**Documentation:** <https://biovisforge.github.io/phoskintime-vis/> (published by the `pages` workflow on release tags) · [Release notes](release-notes/) · [Changelog](CHANGELOG.md) ·
 [Cite](CITATION.cff) · [Security](SECURITY.md)
 
 Offline viewer and run-comparison tool for **PhosKinTime run bundles**, built with Svelte 5 and
@@ -90,9 +89,19 @@ a worker (`src/lib/workers`).
 
 | Schema | Status |
 |---|---|
-| 1.0 | **DRAFT** contract written in this repository (`contracts/phoskintime/1.0-draft/`). PhosKinTime has not published a schema yet; see `docs/upstream-status.md`. |
-| 1.x (x > 1) | loads with a notice; unknown fields are ignored |
+| 1.1 | PhosKinTime's published contract (0.7.0), vendored in `contracts/phoskintime/1.1/`; adds identifiability |
+| 1.0 | PhosKinTime's published contract, `contracts/phoskintime/1.0/` |
+| 1.0 with workflow `protwise` | legacy: the frozen draft written here (`contracts/phoskintime/1.0-draft/`); PhosKinTime never published a protwise contract |
+| 1.x (x > 1) | checked as 1.1 and loaded with a notice; unknown fields are ignored |
 | ≥ 2.0 | refused with a clear message |
+
+PhosKinTime 0.7.0 is not yet on its `global` branch or tagged; the contracts were vendored from
+commit `581021b` (`docs/upstream-status.md`). Experiment bundles (`.pke.zip`) and the in-browser
+engine are not supported yet: [proposal](docs/design/EXPERIMENTS_AND_BROWSER_ENGINE.md).
+
+**Identifiability (1.1).** Each parameter shows its label as the bundle writes it, the data-only
+profile interval, the data-only optimum and the fitted value. Only `estimate (two-sided)` counts as
+an estimate, and not when the fitted value is set by the prior.
 
 ## Quick start
 
@@ -128,7 +137,8 @@ network at all.
 - `docs/panel-inventory.md`: every panel with its PhosKinTime parity reference (function, line, commit) and coverage
 - `docs/plot-patterns.md`: which SveltePlot patterns are used where, and where they were rejected
 - `docs/substitutions.md`: chart types replaced by honest equivalents
-- `docs/upstream-proposals.md`: proposed issues for PhosKinTime
+- `docs/upstream-proposals.md`: what PhosKinTime adopted, problems found, proposals
+- `docs/design/EXPERIMENTS_AND_BROWSER_ENGINE.md`: proposal for experiment bundles and the browser engine
 - `docs/decisions/0001-parquet-reader.md`: Parquet reader choice (measured)
 - `docs/decisions/0002-pdf-export.md`, `0003-tikz-export.md`, `0004-ui-stack.md`: export pipeline, PGFPlots emitter, UI stack
 - `THIRD_PARTY.md`: bundled font licence (OFL) and runtime libraries

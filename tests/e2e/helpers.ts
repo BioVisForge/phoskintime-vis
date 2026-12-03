@@ -2,7 +2,7 @@ import { expect, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
-export const APP = 'file://' + resolve('dist-single/index.html')
+export const APP = 'file://' + resolve(process.env.PKV_APP ?? 'dist-single/index.html')
 export const FIX = (n: string) => resolve(`tests/fixtures/out/${n}`)
 
 /** bundle_id of a generated fixture, read from its manifest. The fixtures are regenerated on every

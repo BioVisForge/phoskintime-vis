@@ -60,6 +60,13 @@
   })
   const lim = $derived(Math.max(1e-12, ...cells.map((c) => Math.abs(c.delta))))
   const sorted = $derived(cmp ? sortDeltas(cmp.params.pairs) : [])
+  // contract 1.1: a change between two values that are not estimates is not a change of an estimate
+  const identNote = $derived.by(() => {
+    const pairs = cmp?.params.pairs ?? []
+    if (!pairs.some((p) => p.estimateA !== null || p.estimateB !== null)) return ''
+    const both = pairs.filter((p) => p.estimateA && p.estimateB).length
+    return ` Identifiability: ${both} of ${pairs.length} paired parameters are estimates (two-sided, not set by the prior) in both runs; differences in the others are differences of fitted values, not of estimates. Labels per run are in the CSV.`
+  })
   const topParams = $derived(sorted.slice(0, topN).map((p) => ({ ...p, label: A ? paramLabel(A, p.name) : p.name })))
   const logPairs = $derived(sorted.filter((p) => p.a > 0 && p.b > 0).map((p) => ({ ...p, group: p.group ?? '(none)', la: Math.log10(p.a), lb: Math.log10(p.b) })))
   const byGroup = $derived(sorted.filter((p) => p.log2ratio !== null).map((p) => ({ group: p.group ?? '(none)', log2ratio: p.log2ratio! })))
@@ -173,7 +180,7 @@
       </Plot>
     </Section>
 
-    <Section id="params" zoomable title="Parameter changes" patterns={['P9', 'P2']} rows={sorted as unknown as Record<string, unknown>[]} note="Sorted by |log2(B/A)|. Labels and groups come from the manifest of A (raw names where a label is missing). The scatter has the identity line and an OLS line (95 % band) on log10 values.">
+    <Section id="params" zoomable title="Parameter changes" patterns={['P9', 'P2']} rows={sorted as unknown as Record<string, unknown>[]} note={`Sorted by |log2(B/A)|. Labels and groups come from the manifest of A (raw names where a label is missing). The scatter has the identity line and an OLS line (95 % band) on log10 values.${identNote}`}>
       <label>Show top <input type="number" min="5" max="200" bind:value={topN} style="width:5em" /></label>
       <div class="two">
         <Plot height={Math.max(200, 14 * topParams.length + 60)} marginLeft={230} grid x={{ label: 'log2(B / A)' }} y={{ label: '', domain: topParams.map((p) => p.label) }}>

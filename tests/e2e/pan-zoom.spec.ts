@@ -44,6 +44,7 @@ export const CASES: Case[] = [
   { name: 'nm-residuals', fixtures: NET, hash: '#/fit?only=nm-residuals', panel: 'nm-residuals', key: 'main', axes: 'xy', facets: 3 },
   { name: 'nm-timeseries', fixtures: NET, hash: '#/dynamics?only=nm-timeseries', panel: 'nm-timeseries', key: 'main', axes: 'xy' },
   { name: 'nm-all-trajectories (raw lines)', fixtures: NET, hash: '#/dynamics?only=nm-all-trajectories', panel: 'nm-all-trajectories', key: 'mRNA', axes: 'xy', setup: (p) => p.check('[data-testid=raw-lines]') },
+  { name: 'nm-identifiability', fixtures: ['network-v11'], hash: '#/parameters?only=nm-identifiability', panel: 'nm-identifiability', key: 'main', axes: 'x' },
   { name: 'nm-param-parallel', fixtures: NET, hash: '#/parameters?only=nm-param-parallel', panel: 'nm-param-parallel', key: 'main', axes: 'x' },
   { name: 'nm-multistart ranked', fixtures: NET, hash: '#/uncertainty?only=nm-multistart', panel: 'nm-multistart', key: 'ranked', axes: 'xy', brush: true },
   { name: 'nm-multistart distribution', fixtures: NET, hash: '#/uncertainty?only=nm-multistart', panel: 'nm-multistart', key: 'distribution', axes: 'y' },

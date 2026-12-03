@@ -13,6 +13,9 @@ export type NamedValue = {
   group?: string | null
   label?: string | null
   unit?: string | null
+  /** contract 1.1 identifiability label and whether it is an estimate; null when not recorded */
+  identifiability?: string | null
+  estimate?: boolean | null
 }
 
 export type ParamDelta = {
@@ -26,6 +29,10 @@ export type ParamDelta = {
   /** b / a; null when a is 0 or either side is null. */
   ratio: number | null
   log2ratio: number | null
+  identA: string | null
+  identB: string | null
+  estimateA: boolean | null
+  estimateB: boolean | null
 }
 
 export interface Alignment<T> {
@@ -60,6 +67,10 @@ function alignParameters_(a: NamedValue[], b: NamedValue[], shaA: string, shaB: 
       delta: ok ? y.value - x.value : NaN,
       ratio,
       log2ratio: ratio !== null && ratio > 0 ? Math.log2(ratio) : null,
+      identA: x.identifiability ?? null,
+      identB: y.identifiability ?? null,
+      estimateA: x.estimate ?? null,
+      estimateB: y.estimate ?? null,
     }
   }
   if (mode === 'aligned') return { mode, reason, pairs: a.map((x, i) => mk(x, b[i])), onlyA: [], onlyB: [] }

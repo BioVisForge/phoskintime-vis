@@ -145,6 +145,13 @@ table {
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+/* Plots shrink with their grid cell: SveltePlot starts 500 px wide, and a grid item's automatic
+   minimum would keep it there, pushing the second plot of a row out of its card. Panels on screen
+   only: exports have their own fit-to-width check */
+[data-panel] .two > *,
+[data-panel] .three > * {
+  min-width: 0;
+}
 /* SveltePlot text follows the theme */
 .svelteplot {
   color: var(--pkv-ink);

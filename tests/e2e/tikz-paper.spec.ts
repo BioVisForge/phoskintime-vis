@@ -70,7 +70,8 @@ test('TikZ: "as on screen" is the default; a paper target has a preview, overrid
   await page.locator('[data-testid=tikz-reset]').click()
   await page.selectOption('[data-testid=tikz-target]', 'single')
   await page.getByLabel('Load settings from an exported .tex').setInputFiles(saved)
-  await expect(page.locator('[data-testid=tikz-target]')).toHaveValue('double')
+  // reading the file queues behind the preview render of the 100-gene GOF panel
+  await expect(page.locator('[data-testid=tikz-target]')).toHaveValue('double', { timeout: 90_000 })
   await expect(page.locator('[data-testid=tikz-base]')).toHaveValue('10')
   expect(errors).toEqual([])
   // the export works offline

@@ -7,7 +7,7 @@ const esc = (s: unknown) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&
 /** All deltas of a comparison as one long CSV (kind, key, layer, time, a, b, delta, ratio). */
 export function deltasCsv(c: Comparison): string {
   const rows: Record<string, unknown>[] = []
-  for (const p of c.params.pairs) rows.push({ kind: 'parameter', key: p.name, group: p.group, layer: null, time: null, a: p.a, b: p.b, delta: p.delta, ratio: p.ratio, log2ratio: p.log2ratio })
+  for (const p of c.params.pairs) rows.push({ kind: 'parameter', key: p.name, group: p.group, layer: null, time: null, a: p.a, b: p.b, delta: p.delta, ratio: p.ratio, log2ratio: p.log2ratio, identifiability_a: p.identA, identifiability_b: p.identB, estimate_a: p.estimateA, estimate_b: p.estimateB })
   for (const n of c.params.onlyA) rows.push({ kind: 'parameter_only_in_A', key: n })
   for (const n of c.params.onlyB) rows.push({ kind: 'parameter_only_in_B', key: n })
   for (const t of c.traj.pairs) rows.push({ kind: 'trajectory_pred', key: t.state, group: null, layer: t.layer, time: t.time, a: t.a, b: t.b, delta: t.delta })
@@ -19,7 +19,7 @@ export function deltasCsv(c: Comparison): string {
   g('overall', c.gof.a.overall, c.gof.b.overall)
   for (const l of Object.keys(c.gof.a.layers)) g(l, c.gof.a.layers[l], c.gof.b.layers[l])
   for (const m of c.metrics) rows.push({ kind: 'metric', key: m.metric, layer: m.layer, group: m.protein, a: m.a, b: m.b, delta: m.delta })
-  return toCsv(rows, ['kind', 'key', 'group', 'layer', 'time', 'a', 'b', 'delta', 'ratio', 'log2ratio'])
+  return toCsv(rows, ['kind', 'key', 'group', 'layer', 'time', 'a', 'b', 'delta', 'ratio', 'log2ratio', 'identifiability_a', 'identifiability_b', 'estimate_a', 'estimate_b'])
 }
 
 /** Static, self-contained HTML snapshot of comparison mode, for a fix PR's before/after evidence. */

@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Build SPEC FIXTURES: synthetic PhosKinTime run bundles that follow the DRAFT 1.0 schema
-in contracts/phoskintime/1.0-draft/.
+"""Build SPEC FIXTURES: synthetic PhosKinTime run bundles written by this repository, not by
+PhosKinTime.
 
-PhosKinTime has no `phoskintime bundle` command yet, so these bundles are produced from the
-viewer's own draft specification, not by PhosKinTime. Every value is synthetic (seeded numpy
-random numbers and closed-form curves); nothing here is real data or a real model fit.
+networkmodel bundles follow PhosKinTime's published contracts (contracts/phoskintime/1.0 and 1.1);
+the protwise bundles follow the frozen 1.0 draft (contracts/phoskintime/1.0-draft), which is kept
+only for them: PhosKinTime never published a protwise contract. Bundles written by PhosKinTime
+itself are in tests/fixtures/upstream-1.1/. Every value is synthetic (seeded numpy random numbers
+and closed-form curves); nothing here is real data or a real model fit.
 
 Usage: python3 tests/fixtures/make_fixtures.py [--out tests/fixtures/out] [--only NAME ...]
 Requires numpy and pyarrow (dev only).
@@ -29,7 +31,7 @@ TIMES = np.array([0.0, 0.5, 0.75, 1.0, 2.0, 4.0, 8.0, 16.0, 30.0, 60.0, 120.0, 2
 FIXED_CREATED = "2026-11-26T12:00:00Z"
 SPEC_WARNING = {
     "code": "SPEC_FIXTURE",
-    "message": "Spec fixture: synthetic bundle written by phoskintime-vis from the DRAFT 1.0 schema, not by PhosKinTime.",
+    "message": "Spec fixture: synthetic bundle written by phoskintime-vis, not by PhosKinTime.",
 }
 ISSUES = {
     "N1": ("H", "JAX RHS has no MODEL 1 (sequential) branch"),
@@ -55,21 +57,22 @@ def order_sha(names: list[str]) -> str:
     return sha256_bytes("\n".join(names).encode())
 
 
-TABLE_DEFS = json.loads(
-    (Path(__file__).resolve().parents[2] / "contracts/phoskintime/1.0-draft/tables.json").read_text()
-)["tables"]
+def table_defs(contract: str) -> dict:
+    path = Path(__file__).resolve().parents[2] / f"contracts/phoskintime/{contract}/tables.json"
+    return json.loads(path.read_text())["tables"]
 
 
 class Bundle:
-    def __init__(self, name: str):
+    def __init__(self, name: str, contract: str = "1.0"):
         self.name = name
+        self.tables = table_defs(contract)
         self.files: dict[str, bytes] = {}
         self.entries: list[dict] = []
         self.manifest: dict = {}
 
     def add_table(self, table: str, cols: dict[str, list], units: dict[str, str] | None = None,
                   passthrough: dict | None = None, path: str | None = None):
-        tdef = TABLE_DEFS.get(table)
+        tdef = self.tables.get(table)
         fields, colmeta = [], []
         names = list(cols.keys())
         for n in names:
@@ -190,7 +193,7 @@ def curve(t, amp, tau1, tau2, base=1.0):
 def make_small_protwise(drop: set[str] | None = None, name: str = "small-protwise") -> Bundle:
     drop = drop or set()
     rng = np.random.default_rng(11)
-    b = Bundle(name)
+    b = Bundle(name, "1.0-draft")
     proteins = [f"PROT{i}" for i in range(1, 6)]
     sites = {p: [f"S{10 * (j + 1)}" for j in range(1 + i % 3)] for i, p in enumerate(proteins)}
     states, state_rows = [], []
@@ -630,6 +633,138 @@ def make_gof_100k() -> Bundle:
     return b
 
 
+# --------------------------------------------------------------------------------------------
+# network-v11 (contract 1.1: identifiability columns)
+# --------------------------------------------------------------------------------------------
+
+BOUNDS = (1e-4, 10.0)
+THRESHOLD = 0.0014
+PRIOR = "fitted value set by the prior"
+#: (name, group, value, data-only value, lower, upper, identifiability_label, status); None = null.
+#: A flat side of a profile ends on the box bound, a side that was not assessed is null, as
+#: PhosKinTime writes them.
+V11_PARAMS = [
+    ("A_i[G001]", "A_i", 0.020, 0.021, 0.008, 0.055, "estimate (two-sided)", "interior"),
+    ("B_i[G001]", "B_i", 0.010, 0.011, 0.004, 0.030, "estimate (two-sided) (approximate: near-converged)", "interior"),
+    ("C_i[G001]", "C_i", 0.600, 0.150, 0.070, 0.310, f"estimate (two-sided); {PRIOR}", f"interior; {PRIOR}"),
+    ("D_i[G001]", "D_i", 0.050, 0.040, BOUNDS[0], 0.120, "upper limit only", "interior"),
+    ("E_i[G001]", "E_i", 0.300, 0.350, 0.100, BOUNDS[1], "lower limit only", "interior"),
+    ("A_i[G002]", "A_i", 0.030, 0.028, None, 0.090, "upper limit only (lower side not assessed)", "interior"),
+    ("B_i[G002]", "B_i", 0.015, 0.020, BOUNDS[0], BOUNDS[1], "not identifiable (flat)", "interior"),
+    ("C_i[G002]", "C_i", 0.200, 0.210, None, None, "not assessed", "interior"),
+    ("D_i[G002]", "D_i", 0.000102, 0.000102, None, None, "below resolvable rate (half-life > 69.3 h)", "below_resolvable_rate"),
+    ("E_i[G002]", "E_i", 0.100, 0.100, None, None, "not identifiable: no data influence", "fixed_no_data_influence"),
+    ("c_k[K01]", "c_k", 0.100, 0.110, 0.050, 0.240, "estimate (two-sided)", "interior"),
+    ("tf_scale", "tf_scale", 1.000, 1.100, 0.500, BOUNDS[1], "lower limit only (approximate: near-converged)", "interior"),
+]
+SBML_STUB = """<?xml version="1.0" encoding="UTF-8"?>
+<sbml xmlns="http://www.sbml.org/sbml/level3/version1/core" level="3" version="1">
+  <model id="spec_fixture_synthetic"/>
+</sbml>
+"""
+
+
+def make_network_v11() -> Bundle:
+    name = "network-v11"
+    b = Bundle(name, "1.1")
+    proteins, sites = ["G001", "G002"], {"G001": "S_10", "G002": "T_5"}
+    state_rows = []
+    for p in proteins:
+        state_rows += [(f"{p}_R", "rna", p, None), (f"{p}_P", "protein", p, None), (f"{p}_{sites[p]}", "phospho", p, sites[p])]
+    states = [r[0] for r in state_rows]
+    traj = {k: [] for k in ["workflow", "scenario", "sample_id", "layer", "protein", "psite", "state", "time", "value_obs", "value_pred"]}
+    for i, (st, layer, p, ps) in enumerate(state_rows):
+        pred = curve(TIMES, 0.4 + 0.2 * i, 3.0 + i, 200.0 + 50 * i)
+        obs = pred * (1 + 0.05 * np.sin(np.arange(TIMES.size) + i))
+        for t, o, v in zip(TIMES, obs, pred):
+            for k, x in zip(traj.keys(), ["networkmodel", "fit", "best", layer, p, ps, st, float(t),
+                                           None if layer == "rna" and t < 4 else float(o), float(v)]):
+                traj[k].append(x)
+    b.add_table("trajectories", traj, units={"time": "min"})
+    b.add_table("state_index", {"index": list(range(len(states))), "state": states, "layer": [r[1] for r in state_rows],
+                                "protein": [r[2] for r in state_rows], "psite": [r[3] for r in state_rows]})
+
+    cols = ["workflow", "scenario", "sample_id", "name", "group", "label", "protein", "psite", "kinase", "value", "lower",
+            "upper", "unit", "identifiability_label", "status", "value_data_only", "profile_lower", "profile_upper"]
+    prow = {k: [] for k in cols}
+    for n, g, v, vdo, lo, up, label, status in V11_PARAMS:
+        prot = n[4:8] if n.endswith("]") and g != "c_k" else None
+        kin = "K01" if g == "c_k" else None
+        for k, x in zip(cols, ["networkmodel", "fit", "best", n, g, None, prot, None, kin, v, BOUNDS[0], BOUNDS[1], None,
+                                label, status, vdo, lo, up]):
+            prow[k].append(x)
+    for start in range(2):
+        for n, g, v, *_ in V11_PARAMS:
+            for k, x in zip(cols, ["networkmodel", "multistart", f"start{start}", n, g, None, None, None, None,
+                                    v * (1 + 0.01 * start), None, None, None, None, None, None, None, None]):
+                prow[k].append(x)
+    b.add_table("parameters", prow)
+    param_names = [x[0] for x in V11_PARAMS]
+
+    pcols = ["workflow", "name", "grid_value", "delta", "space", "statistic", "side", "convergence_status", "threshold"]
+    pl = {k: [] for k in pcols}
+    for n, g, v, vdo, lo, up, label, status in V11_PARAMS:
+        if lo is None and up is None:
+            continue
+        points = [(vdo, 0.0, "reference", "converged")]
+        for side, end in (("below", lo), ("above", up)):
+            if end is None:
+                continue
+            flat = end in BOUNDS
+            for j, frac in enumerate((0.5, 1.0, 1.4)):
+                if flat and frac > 1:
+                    continue
+                x = float(vdo * (end / vdo) ** frac)
+                delta = THRESHOLD * (0.3 * frac if flat else frac ** 2)
+                st = "near_converged" if "near-converged" in label and j == 1 else "converged"
+                points.append((x, delta, side, st))
+            if n == "A_i[G001]" and side == "above":
+                points.append((float(vdo * (end / vdo) ** 1.2), None, side, "not_converged"))
+        for x, delta, side, st in sorted(points):
+            for k, y in zip(pcols, ["networkmodel", n, x, delta, "physical", "delta_data_objective", side, st, THRESHOLD]):
+                pl[k].append(y)
+    b.add_table("profile_likelihood", pl)
+
+    met = {k: [] for k in ["workflow", "scenario", "layer", "protein", "metric", "value"]}
+    for mname, v in [("objective", 0.0391), ("data_objective_at_fit", 0.0352), ("data_only_optimum", 0.0330),
+                     ("profile_threshold", THRESHOLD)]:
+        for k, x in zip(met.keys(), ["networkmodel", "fit", None, None, mname, v]):
+            met[k].append(x)
+    b.add_table("metrics", met)
+
+    knots = np.linspace(0.0, 60.0, 61)
+    b.add_table("kinase_activity", {"workflow": ["networkmodel"] * knots.size, "kinase": ["K01"] * knots.size,
+                                    "time": knots, "value": 0.1 * curve(knots, 1.0, 5.0, 100.0),
+                                    "representation": ["rhs_pchip"] * knots.size}, units={"time": "min"})
+    ss_states = [(p, s) for p in proteins for s in ("R", "P_unphos", "P_phos", "P_total")]
+    b.add_table("steady_state", {"workflow": ["networkmodel"] * len(ss_states), "protein": [p for p, _ in ss_states],
+                                 "state": [s for _, s in ss_states], "time": [20160.0] * len(ss_states),
+                                 "value": [1.0 + 0.2 * i for i in range(len(ss_states))],
+                                 "dydt_abs": [None] * len(ss_states)}, units={"time": "min"})
+
+    config = "networkmodel:\n  model: distributive\n# spec fixture network-v11\n"
+    b.add_provenance(config, "phoskintime run --spec-fixture", {"fixture": name})
+    for rel, data in [("provenance/model/model.xml", SBML_STUB.encode()),
+                      ("provenance/profiles/profile_walk.json", json.dumps({"synthetic": True}).encode())]:
+        b.files[rel] = data
+        b.entries.append({"path": rel, "sha256": sha256_bytes(data), "bytes": len(data), "kind": "provenance"})
+    layers = [{"id": "rna", "label": "mRNA", "unit": "fold change", "fold_change_baseline": {"time": 4.0, "method": "baseline_time"}},
+              {"id": "protein", "label": "Protein", "unit": "fold change", "fold_change_baseline": {"time": 0.0, "method": "baseline_time"}},
+              {"id": "phospho", "label": "Phosphosite", "unit": "fold change", "fold_change_baseline": {"time": 0.0, "method": "baseline_time"}}]
+    groups = [{"id": g, "label": None, "unit": None} for g in ("A_i", "B_i", "C_i", "D_i", "E_i", "c_k", "tf_scale")]
+    pmeta = [{"name": n, "label": None, "group": g, "unit": None} for n, g, *_ in V11_PARAMS]
+    m = base_manifest("networkmodel", "distributive", "model_code 0", "581021b" + "0" * 33, config, [], param_names,
+                      states, layers, pmeta, groups)
+    m["bundle_schema"] = "1.1"
+    m["producer"]["phoskintime_version"] = "0.7.0"
+    m["producer"]["doi"] = "10.5281/zenodo.15334702"
+    for art in ("posterior_draws", "embeddings", "convergence", "pareto", "knockouts", "perturbations",
+                "parameter_profiles", "perturbation_samples", "multistart", "sensitivity", "matrix_labels"):
+        m["missing"].append({"artifact": art, "reason": f"Spec fixture network-v11: no {art}.", "workflow": "networkmodel"})
+    b.finish(m)
+    return b
+
+
 def make_tampered(out: Path):
     b = make_small_protwise(name="tampered")
     key = "tables/metrics.parquet"
@@ -652,6 +787,7 @@ def make_partial():
 BUILDERS = {
     "small-protwise": lambda: make_small_protwise(),
     "network": lambda: make_network("base"),
+    "network-v11": make_network_v11,
     "network-after-fix": lambda: make_network("after-fix"),
     "reordered-params": lambda: make_network("reordered"),
     "partial": make_partial,

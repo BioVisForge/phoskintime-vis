@@ -1,16 +1,14 @@
-# Contract source: 1.0-draft (DRAFT)
+# Contract source: 1.0-draft (DRAFT, frozen)
 
-**Status: DRAFT. Not authoritative.**
+**Retired except for legacy protwise bundles.** PhosKinTime 0.7.0 published contracts 1.0 and 1.1
+(`../1.0/`, `../1.1/`), which allow `networkmodel` only; network-model bundles are validated against
+those. This draft validates a bundle only when it says `bundle_schema` 1.0 **and** lists the
+`protwise` workflow, which PhosKinTime never exported under a published contract. Do not extend it.
 
-PhosKinTime has no published bundle schema at the commit read for this repository
-(`bibymaths/phoskintime`, branch `sci/2026-12`, commit
-`e634e170c76f9c8b56f8a98ec0ad5a26ae0cff7b`, read 2026-11-26): there is no
-`phoskintime bundle` command and no `common/bundle/schema/manifest-*.schema.json`.
-
-These files were written in phoskintime-vis from the viewer's specification. They are
-filed as a proposal in `docs/upstream-proposals.md`. When PhosKinTime publishes its schema,
-`npm run sync-contracts` vendors it into `contracts/phoskintime/<version>/` and a version
-adapter in `src/lib/contracts/adapters/` maps it to the internal model.
+It was written in phoskintime-vis from the viewer's specification, before any upstream schema existed
+(read of `bibymaths/phoskintime`, branch `sci/2026-12`, commit
+`e634e170c76f9c8b56f8a98ec0ad5a26ae0cff7b`, 2026-11-26). What upstream adopted:
+`docs/upstream-proposals.md`.
 
 - `manifest.schema.json`: JSON Schema (2020-12) for `manifest.json`.
 - `tables.json`: table and column definitions (dtype, nullability, units).
