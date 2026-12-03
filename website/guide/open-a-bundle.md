@@ -34,11 +34,12 @@ to close it.
 | `manifest.json` present and valid for its schema version | otherwise the bundle is refused with a message |
 | Schema version | 1.0 and 1.1 load; a newer 1.x is checked as 1.1 and loads with a notice; 2.0 and newer are refused |
 | protwise bundles | legacy: checked against a draft written by this project, and marked **DRAFT** |
-| sha256 of every listed file | badge **verified**, or **mismatch** with the file names |
+| sha256 and size of every listed file | otherwise **refused**, naming the files |
+| every table's columns, dtypes and nulls; every contract table present or declared missing; parameter and state order | otherwise **refused** |
 | Tables and columns each panel needs | panels that lack data say **Not available** and why |
 
-Verification runs after the first panels are drawn, so wait for the badge before you rely on a
-figure.
+A refused bundle can be opened with **Open unverified**. A red banner then stays on screen and every
+export says UNVERIFIED. Do this only to find out what is wrong with it.
 
 ## Your data stays local
 

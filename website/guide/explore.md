@@ -47,6 +47,17 @@ the data-only optimum and the fitted value.
 Intervals come from a search and can be too narrow. **Uncertainty → Profile likelihood** draws the
 profiles with the threshold.
 
+## Looking behind the fit
+
+| Panel | Question |
+|---|---|
+| Fit quality → Data coverage | what did the fit see? |
+| Fit quality → Fit per state, Residual diagnostics, Residuals per time point | where and how does it miss? |
+| Uncertainty → Starts, Parameters across starts | do the starts agree? |
+| Dynamics → Kinase contributions per site | which kinases make up a site's drive? |
+| Steady state & network → Kinase → site network | which kinases act on a protein's sites? |
+| Overview → Run provenance | which inputs, configuration and command produced this? |
+
 ## Panel menu (⋯)
 
 - **Export PNG / PDF / SVG / CSV / TikZ** and **Export options…** (see [Export](export.md))

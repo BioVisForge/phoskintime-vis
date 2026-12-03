@@ -42,6 +42,20 @@ protein / psite / layer bar drives every dependent panel and the URL, so a link 
 `index.html#/dynamics/nm-timeseries?protein=G007` reproduces the view. Ctrl/⌘ + K opens the
 command palette. The light and dark themes and two densities are in the top bar.
 
+## Integrity
+
+A bundle is checked before it opens: every file's sha256 and size, every table's columns, dtypes
+and nulls against the contract, every contract table present or declared missing, and the parameter
+and state order hashes. A bundle that fails is refused; **Open unverified** keeps a red banner and
+marks every export UNVERIFIED.
+
+## Beyond PhosKinTime's own figures
+
+Residual diagnostics, fit per state, data coverage, multistart agreement, the kinase → site
+network, kinase contributions to each site's drive, and the run's provenance files. Several are
+adapted from [kinopt-vis](https://github.com/BioVisForge/kinopt-vis) and
+[tfopt-vis](https://github.com/BioVisForge/tfopt-vis): `docs/design/PORTING_FROM_SIBLINGS.md`.
+
 ## Pan and zoom
 
 Every plot with dot marks pans and zooms: Ctrl/⌘ + wheel, the toolbar, pan mode, double-click
@@ -95,8 +109,8 @@ a worker (`src/lib/workers`).
 | 1.x (x > 1) | checked as 1.1 and loaded with a notice; unknown fields are ignored |
 | ≥ 2.0 | refused with a clear message |
 
-PhosKinTime 0.7.0 is not yet on its `global` branch or tagged; the contracts were vendored from
-commit `581021b` (`docs/upstream-status.md`). Experiment bundles (`.pke.zip`) and the in-browser
+The contracts were vendored from PhosKinTime commit `581021b` (`docs/upstream-status.md`) and are
+identical to those of its v0.7.0 release. Experiment bundles (`.pke.zip`) and the in-browser
 engine are not supported yet: [proposal](docs/design/EXPERIMENTS_AND_BROWSER_ENGINE.md).
 
 **Identifiability (1.1).** Each parameter shows its label as the bundle writes it, the data-only

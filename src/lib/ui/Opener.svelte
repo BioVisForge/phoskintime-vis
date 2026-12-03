@@ -93,12 +93,16 @@
     {#if busy}<p class="busy" role="status">Opening…</p>{/if}
     <p class="privacy">Everything stays in this browser tab: nothing is uploaded, no network is used.</p>
   </div>
-{:else if busy}<p class="busy" role="status">Opening…</p>{/if}
+{:else if busy}<p class="busy" role="status">{app.checking ?? 'Opening…'}</p>{/if}
 
 {#each app.errors as err, i}
   <div class="error" data-testid="load-error" data-kind={err.kind}>
     <strong>{err.label}:</strong> {err.message}
     {#if err.details.length}<ul>{#each err.details.slice(0, 12) as d}<li><code>{d}</code></li>{/each}</ul>{/if}
+    {#if err.openUnverified}
+      <p class="hint">The data may not be what PhosKinTime wrote. If you open it anyway, a red banner stays visible and every export is marked UNVERIFIED.</p>
+      <button data-testid="open-unverified" onclick={() => err.openUnverified?.()}>Open unverified</button>
+    {/if}
     <button onclick={() => (app.errors = app.errors.filter((_, j) => j !== i))}>dismiss</button>
   </div>
 {/each}
@@ -111,6 +115,7 @@
   .btns { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; align-items: center; }
   .demo { font-size: var(--pkv-text-sm); color: var(--pkv-ink-2); display: inline-flex; gap: 4px; align-items: center; }
   .privacy { font-size: var(--pkv-text-xs); margin-top: 18px; }
+  .hint { margin: 6px 0; }
   .busy { color: var(--pkv-ink-2); }
   .error { background: var(--pkv-bad-bg); color: var(--pkv-bad-ink); border: 1px solid var(--pkv-bad-ink); padding: 8px 12px; margin-top: 8px; border-radius: 8px; font-size: var(--pkv-text-sm); }
 </style>

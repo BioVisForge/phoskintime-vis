@@ -117,6 +117,12 @@ def box(values):
             "outliers": [f(x) for x in v[(v < lo) | (v > hi)]]}
 
 
+def best_parameters(fixture):
+    """Best-fit values by name, as the viewer compares them (multistart rows are other samples)."""
+    p = table(fixture, "parameters")
+    return p[p["sample_id"] == "best"].set_index("name")["value"]
+
+
 def main():
     ref: dict = {"source_commit": "e634e170c76f9c8b56f8a98ec0ad5a26ae0cff7b"}
 
@@ -195,8 +201,8 @@ def main():
                       "angleDeg": f(np.degrees(np.arctan2(x[i + 1] - x[i], y[i + 1] - y[i])))} for i in range(len(t) - 1)]
 
     # --- comparison deltas: network (A) vs network-after-fix (B)
-    pa_ = table("network", "parameters").set_index("name")["value"]
-    pb_ = table("network-after-fix", "parameters").set_index("name")["value"]
+    pa_ = best_parameters("network")
+    pb_ = best_parameters("network-after-fix")
     common = [n for n in pa_.index if n in pb_.index]
     ref["compare_params"] = {n: {"delta": f(pb_[n] - pa_[n]), "ratio": f(pb_[n] / pa_[n]) if pa_[n] != 0 else None,
                                  "log2ratio": f(np.log2(pb_[n] / pa_[n])) if pa_[n] > 0 and pb_[n] > 0 else None} for n in common}
@@ -210,7 +216,7 @@ def main():
     ref["compare_gof"] = {layer: {"a": network_gof(best[best["layer"] == layer]), "b": network_gof(gb[gb["layer"] == layer])}
                           for layer in ["rna", "protein", "phospho"]}
     # reordered-params vs network: by-name alignment
-    pr = table("reordered-params", "parameters").set_index("name")["value"]
+    pr = best_parameters("reordered-params")
     ref["compare_reordered"] = {"only_a": sorted(n for n in pa_.index if n not in pr.index),
                                 "only_b": sorted(n for n in pr.index if n not in pa_.index),
                                 "n_pairs": int(sum(1 for n in pa_.index if n in pr.index))}

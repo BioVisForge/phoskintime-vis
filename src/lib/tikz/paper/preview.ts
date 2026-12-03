@@ -30,7 +30,11 @@ export function previewSvg(model: FigureModel, l: Layout, s: Settings): string {
   for (const e of l.legend?.entries ?? []) out.push(`<line x1="${f(e.x)}" y1="${f(e.y)}" x2="${f(e.x + 5)}" y2="${f(e.y)}" stroke="${e.entry.color}" stroke-width="0.7"/>`)
   if (l.colorbar) {
     const stops = stopsFor(s.colormap, l.colorbar.color)
-    for (let i = 0; i < 32; i++) out.push(`<rect x="${f(l.colorbar.left)}" y="${f(l.colorbar.top + l.colorbar.height * (1 - (i + 1) / 32))}" width="${f(l.colorbar.width)}" height="${f(l.colorbar.height / 32 + 0.1)}" fill="${sample(stops, (i + 0.5) / 32)}"/>`)
+    const c = l.colorbar
+    for (let i = 0; i < 32; i++) {
+      const fill = sample(stops, (i + 0.5) / 32)
+      out.push(c.horizontal ? `<rect x="${f(c.left + (c.width * i) / 32)}" y="${f(c.top)}" width="${f(c.width / 32 + 0.1)}" height="${f(c.height)}" fill="${fill}"/>` : `<rect x="${f(c.left)}" y="${f(c.top + c.height * (1 - (i + 1) / 32))}" width="${f(c.width)}" height="${f(c.height / 32 + 0.1)}" fill="${fill}"/>`)
+    }
   }
   for (const b of l.boxes) {
     const size = b.pt * PT_MM

@@ -132,8 +132,10 @@ export interface Provenance {
   panelId: string
   viewerVersion: string
   exportDate: string
+  /** a source bundle was opened despite failing its checks */
+  unverified?: boolean
 }
 
 export function provenanceText(p: Provenance): string {
-  return `bundle ${p.bundleIds.map((b) => b.slice(0, 12)).join(' vs ')} · PhosKinTime ${p.commits.map((c) => c.slice(0, 7)).join(' vs ')} · panel ${p.panelId} · PhosKinTime-Vis ${p.viewerVersion}`
+  return `${p.unverified ? 'UNVERIFIED · ' : ''}bundle ${p.bundleIds.map((b) => b.slice(0, 12)).join(' vs ')} · PhosKinTime ${p.commits.map((c) => c.slice(0, 7)).join(' vs ')} · panel ${p.panelId} · PhosKinTime-Vis ${p.viewerVersion}`
 }

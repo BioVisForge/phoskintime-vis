@@ -30,15 +30,22 @@ missing or not in the bundle; **substituted** = an honest replacement for a char
 | `nm-timeseries` | Per-gene time series | networkmodel | `networkmodel/export.py:821` `save_gene_timeseries_plots` | full | — |
 | `nm-all-trajectories` | All trajectories | networkmodel | — (viewer extra) | viewer-extra | P6 |
 | `nm-residuals` | Residuals | networkmodel | `networkmodel/export.py:1593` `export_residuals` | full | P2, P12 |
+| `resid-diag` | Residual diagnostics | any | — (viewer extra) | viewer-extra | — |
+| `resid-time` | Residuals per time point | any | — (viewer extra) | viewer-extra | — |
+| `site-fit` | Fit per state | any | — (viewer extra) | viewer-extra | — |
+| `coverage` | Data coverage | any | — (viewer extra) | viewer-extra | — |
 | `heatmap` | Time × state heatmap (log2 FC) | any | — (viewer extra) | viewer-extra | P8 |
 | `nm-kinase` | Kinase activity | networkmodel | `networkmodel/export.py:1441` `export_kinase_activities (RHS: backend.py:291 rhs)` | partial | — |
 | `nm-identifiability` | Identifiability | networkmodel | — (viewer extra) | viewer-extra | — |
+| `nm-contributions` | Kinase contributions per site | networkmodel | — (viewer extra) | viewer-extra | — |
 | `nm-param-dist` | Parameter distributions | networkmodel | `networkmodel/Insights.py:391` `run_parameter_diagnostics (_hist)` | partial | — |
 | `nm-param-corr` | Parameter correlations | networkmodel | `networkmodel/export.py:1511` `export_param_correlations` | substituted | — |
 | `nm-param-parallel` | Parameter vectors (parallel coordinates) | networkmodel | — (viewer extra) | viewer-extra | P7 |
 | `nm-convergence` | Convergence | networkmodel | `networkmodel/export.py:1380` `process_convergence_history (no callers)` | partial | P10, P6 |
 | `nm-multistart` | Multistart | networkmodel | `networkmodel/BayesianInference.py:287` `_plot_multistart` | partial | P2, P3 |
 | `nm-pareto` | Pareto front | networkmodel | — (viewer extra) | viewer-extra | P3 |
+| `nm-starts` | Starts: objective and checks | networkmodel | — (viewer extra) | viewer-extra | — |
+| `nm-start-spread` | Parameters across starts | networkmodel | — (viewer extra) | viewer-extra | — |
 | `nm-profile` | Profile likelihood | networkmodel | `networkmodel/BayesianInference.py:575` `_plot_profile` | partial | — |
 | `nm-post-trace` | Posterior trace | networkmodel | `networkmodel/BayesianInference.py:1384` `_plot_posterior (trace)` | full | — |
 | `nm-post-density` | Posterior histogram | networkmodel | `networkmodel/BayesianInference.py:1384` `_plot_posterior (density = 15-bin histogram)` | full | — |
@@ -48,6 +55,7 @@ missing or not in the bundle; **substituted** = an honest replacement for a char
 | `nm-sensitivity` | Sensitivity (Morris) | networkmodel | `networkmodel/sensitivity.py:552` `_plot_sensitivity_indices` | full | P3 |
 | `nm-steady` | Steady state | networkmodel | `networkmodel/SteadyStateAnalysis.py:124` `plot_steady_state_all` | partial | — |
 | `nm-insights` | Insights | networkmodel | `networkmodel/Insights.py:129` `run_network_diagnostics / run_trajectory_feature_export` | partial | — |
+| `nm-site-network` | Kinase → site network | networkmodel | — (viewer extra) | viewer-extra | — |
 | `nm-matrices` | Network matrices | networkmodel | — (viewer extra) | viewer-extra | — |
 
 ## Not found upstream (and what the viewer does)

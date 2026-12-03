@@ -85,14 +85,19 @@
   function set<K extends keyof typeof PAPER_DEFAULTS>(k: K, v: (typeof PAPER_DEFAULTS)[K]) {
     settings.paper = { ...settings.paper, [k]: v }
   }
-  async function loadFrom(files: FileList | null) {
-    const f = files?.[0]
-    if (!f) return
-    const found = parseSettingsComment(await f.text())
+  let pasted = $state('')
+  function apply(text: string, from = 'The pasted text') {
+    const found = parseSettingsComment(text)
     if (found) {
       settings.paper = found
       status = ''
-    } else status = `${f.name} has no saved TikZ settings`
+      pasted = ''
+    } else status = `${from} has no saved TikZ settings`
+  }
+  async function loadFrom(files: FileList | null) {
+    const f = files?.[0]
+    if (!f) return
+    apply(await f.text(), f.name)
   }
 </script>
 
@@ -129,6 +134,12 @@
       <label>Colour map <select value={p.colormap} onchange={(e) => set('colormap', e.currentTarget.value as typeof p.colormap)}><option value="auto">auto</option><option value="viridis">viridis</option><option value="cividis">cividis</option><option value="greys">greys</option><option value="diverging">diverging</option><option value="screen">as on screen</option></select></label>
     </div>
     <div class="row">
+      <label>Colour bar <select value={p.colorbar} onchange={(e) => set('colorbar', e.currentTarget.value as typeof p.colorbar)} data-testid="tikz-colorbar"><option value="auto">auto</option><option value="right">right</option><option value="bottom">below</option></select></label>
+      <label>Cell labels <select value={p.cellLabels} onchange={(e) => set('cellLabels', e.currentTarget.value as typeof p.cellLabels)} data-testid="tikz-cell-labels"><option value="auto">when they fit</option><option value="never">never</option></select></label>
+    </div>
+    <div class="row">
+      <label>Reproduce an export <input type="text" placeholder="paste the .tex settings line" bind:value={pasted} data-testid="tikz-paste" /></label>
+      <button type="button" onclick={() => apply(pasted)} disabled={!pasted.trim()} data-testid="tikz-apply">Apply</button>
       <button type="button" onclick={() => (settings.paper = { ...PAPER_DEFAULTS, target: p.target })} data-testid="tikz-reset">Reset to computed defaults</button>
       <label>Load settings from an exported .tex <input type="file" accept=".tex" onchange={(e) => loadFrom(e.currentTarget.files)} /></label>
     </div>

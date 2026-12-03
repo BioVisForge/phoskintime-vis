@@ -1,18 +1,26 @@
 import { applyContract, ContractError } from '../contracts/index'
-import { sha256Hex } from '../io/sha256'
 import { parseNpy } from '../io/npy'
 import { decodeTable } from '../workers/client'
 import type { DataSource } from '../sources/types'
 import { enqueueRender } from '../ui/renderQueue'
-import { spanAsync } from '../perf/spans'
-import type { BundleMeta, FileCheck, FileEntry, NpyArray, Table, VerifyState } from './types'
+import { inspectBundle, type Inspection } from './check'
+import type { BundleMeta, FileCheck, FileEntry, NpyArray, Problem, Table, VerifyState } from './types'
 
-/** An opened bundle: validated manifest, adapted metadata, lazy table/array access, sha256 checks. */
+/** The bundle fails its checks: refused unless the caller opens it unverified. */
+export class BundleRefused extends Error {
+  constructor(readonly label: string, readonly problems: Problem[]) {
+    super(`${label} was refused: ${problems.length} integrity problem${problems.length === 1 ? '' : 's'}.`)
+  }
+}
+
+/** An opened bundle: validated manifest, adapted metadata, checked files, lazy table/array access. */
 export class LoadedBundle {
   private tables = new Map<string, Promise<Table>>()
   private arrays = new Map<string, Promise<NpyArray>>()
-  verifyState: VerifyState = 'pending'
-  checks: FileCheck[] = []
+  readonly verifyState: VerifyState
+  readonly checks: FileCheck[]
+  readonly problems: Problem[]
+  readonly warnings: string[]
   /** Files present in the source but not listed in the manifest. */
   readonly unlisted: string[]
 
@@ -22,12 +30,18 @@ export class LoadedBundle {
     readonly contract: string,
     readonly draft: boolean,
     readonly notices: string[],
+    inspection: Inspection,
   ) {
     const listed = new Set(meta.files.map((f) => f.path).concat('manifest.json'))
     this.unlisted = source.list().filter((p) => !listed.has(p))
+    this.checks = inspection.checks
+    this.problems = inspection.problems
+    this.warnings = inspection.warnings
+    this.verifyState = inspection.problems.length ? 'unverified' : 'verified'
   }
 
-  static async open(source: DataSource): Promise<LoadedBundle> {
+  /** Check and open. Problems throw BundleRefused unless `unverified`; manifest and version errors always refuse. */
+  static async open(source: DataSource, opts: { unverified?: boolean; onProgress?: (done: number, total: number) => void } = {}): Promise<LoadedBundle> {
     let manifest: unknown
     try {
       manifest = JSON.parse(new TextDecoder().decode(await source.read('manifest.json')))
@@ -35,7 +49,9 @@ export class LoadedBundle {
       throw new ContractError(`manifest.json could not be read: ${(e as Error).message}`, 'unreadable')
     }
     const r = applyContract(manifest)
-    return new LoadedBundle(source, r.meta, r.contract, r.draft, r.notices)
+    const inspection = await inspectBundle(source, r.meta, r.contract, r.draft, opts.onProgress)
+    if (inspection.problems.length && !opts.unverified) throw new BundleRefused(source.label, inspection.problems)
+    return new LoadedBundle(source, r.meta, r.contract, r.draft, r.notices, inspection)
   }
 
   get label(): string {
@@ -107,24 +123,5 @@ export class LoadedBundle {
 
   async text(path: string): Promise<string> {
     return new TextDecoder().decode(await this.source.read(path))
-  }
-
-  /** Recompute every file's sha256 and compare with the manifest. */
-  async verify(onProgress?: (done: number, total: number) => void): Promise<FileCheck[]> {
-    const out: FileCheck[] = []
-    let done = 0
-    for (const f of this.meta.files) {
-      try {
-        const bytes = await this.source.read(f.path)
-        const actual = await spanAsync('sha256', f.path, () => sha256Hex(bytes))
-        out.push({ path: f.path, expected: f.sha256, actual, ok: actual === f.sha256 })
-      } catch (e) {
-        out.push({ path: f.path, expected: f.sha256, actual: null, ok: false, error: (e as Error).message })
-      }
-      onProgress?.(++done, this.meta.files.length)
-    }
-    this.checks = out
-    this.verifyState = out.every((c) => c.ok) ? 'verified' : out.some((c) => c.error) && !out.some((c) => c.actual && !c.ok) ? 'error' : 'mismatch'
-    return out
   }
 }

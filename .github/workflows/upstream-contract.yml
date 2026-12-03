@@ -23,7 +23,8 @@ jobs:
       - name: Sync contracts (fails on a breaking change without an adapter)
         run: npm run sync-contracts -- upstream HEAD
       - name: Report contract drift
-        run: git status --porcelain contracts/ | sed 's/^/::warning::contract differs from the vendored copy: /'
+        run: |
+          git status --porcelain contracts/ | sed 's/^/::warning::contract differs from the vendored copy: /'
       - uses: actions/setup-python@v5
         with: { python-version: '3.13' }
       - run: pip install -r tests/requirements-dev.txt

@@ -88,7 +88,8 @@ export interface BundleMeta {
   configSha256: string
   parameterOrderSha256: string
   stateOrderSha256: string
-  inputs: { name: string; sha256: string; bytes: number | null }[]
+  /** `path`: the copy in the bundle, when the producer copied the input */
+  inputs: { name: string; sha256: string; bytes: number | null; path: string | null }[]
   files: FileEntry[]
   layers: LayerMeta[]
   parameters: ParameterMeta[]
@@ -101,7 +102,14 @@ export interface BundleMeta {
   knownIssuesSource: { path: string | null; commit: string | null } | null
 }
 
-export type VerifyState = 'pending' | 'verified' | 'mismatch' | 'error'
+export type VerifyState = 'verified' | 'unverified'
+
+/** Why a bundle fails its integrity or contract check. */
+export interface Problem {
+  kind: 'absent' | 'sha256' | 'size' | 'columns' | 'dtype' | 'nullability' | 'undeclared' | 'order'
+  path: string
+  message: string
+}
 
 export interface FileCheck {
   path: string

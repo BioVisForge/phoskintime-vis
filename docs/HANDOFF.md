@@ -1,4 +1,4 @@
-# Handoff (updated 2026-11-27, after release 0.2.0)
+# Handoff (updated 2026-12-03, release 0.4.0)
 
 **Rule from the owner: push, open PRs, tag or deploy only after the owner confirms.** The owner
 merges (`gh pr merge <n> --squash`) or authorises Claude Code to merge a PR once its CI is green.
@@ -89,15 +89,24 @@ were discarded, and the e2e helpers have longer limits for it.
 
 ## Bundle contract 1.1 (2026-12-03, branch `feat/bundle-contract-1.1`)
 
-PhosKinTime 0.7.0 contracts 1.0 and 1.1 vendored from `581021b` (not yet on upstream `global`):
-**re-run `npm run sync-contracts` once it is merged and tagged**, and regenerate
-`tests/fixtures/upstream-1.1/`. The 1.0 draft is frozen, for legacy protwise bundles only (removing
+PhosKinTime 0.7.0 contracts 1.0 and 1.1 vendored from `581021b`. PhosKinTime v0.7.0 was released
+on 2026-12-03; its four contract files are identical to the vendored ones (checked by sha256).
+`tests/fixtures/upstream-1.1/` was not regenerated from the tag. The 1.0 draft is frozen, for legacy protwise bundles only (removing
 protwise altogether is an open decision). New: `src/lib/derive/identifiability.ts`, the
 Identifiability panel, `network-v11` fixture. Experiment bundles and the browser engine are a
 proposal only (`docs/design/EXPERIMENTS_AND_BROWSER_ENGINE.md`); it needs the owner's decisions on
 the new dependency, the LGPL parts of `engine.wasm` and a second build.
 
 The `upstream-contract` workflow checks out upstream `global`, which does not have 0.7.0 yet.
+
+## 0.4.0 (2026-12-03)
+
+PR #10 (contract 1.1) and the ports from kinopt-vis / tfopt-vis with the release. Contract check
+before opening, multistart / residual / per-state / coverage / network panels, run provenance,
+kinase contributions (parity reference `tests/reference/drive_parity.json`, regenerate with
+`compute_drive_parity.py` in PhosKinTime's environment). Open: re-sync contracts when PhosKinTime
+0.7.0 is on `global`; the experiments / browser engine proposal; TF contributions; `docs/performance.md`
+still holds the 0.2.0 measurements.
 
 ## Waiting on upstream
 

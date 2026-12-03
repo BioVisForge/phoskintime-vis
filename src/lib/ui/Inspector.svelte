@@ -4,19 +4,18 @@
 
   const b = $derived(app.active)
   const m = $derived(b?.meta)
-  const vstate = $derived(b ? (app.verifyProgress[b.meta.bundleId] ?? b.verifyState) : '')
+  const vstate = $derived(b?.verifyState ?? '')
   const panel = $derived(PANELS.find((p) => p.id === app.focusPanel) ?? null)
   let openIssue = $state<string | null>(null)
   const issueUrl = (commit: string) => `https://github.com/bibymaths/phoskintime/blob/${commit}/KNOWN_ISSUES.md`
-  const bad = $derived(vstate && b ? b.checks.filter((c) => !c.ok) : [])
 </script>
 
 <aside id="inspector" class="insp" class:closed={!app.inspectorOpen} aria-label="Inspector">
   {#if b && m}
     <section data-testid="bundle-header">
       <h2>Run</h2>
-      <p class="badge" class:ok={vstate === 'verified'} class:bad={vstate === 'mismatch' || vstate === 'error'} data-testid="verify-badge" data-state={vstate} role="status">
-        {vstate === 'verified' ? '✔ sha256 verified' : vstate === 'mismatch' ? '✖ sha256 mismatch' : vstate === 'error' ? '✖ files missing' : vstate}
+      <p class="badge" class:ok={vstate === 'verified'} class:bad={vstate !== 'verified'} data-testid="verify-badge" data-state={vstate} role="status">
+        {vstate === 'verified' ? '✔ verified' : `✖ unverified: ${b.problems.length} problem(s)`}
       </p>
       <dl>
         <dt>bundle_id</dt><dd><code data-testid="bundle-id">{m.bundleId}</code></dd>
@@ -29,7 +28,7 @@
         {#if m.doi}<dt>DOI</dt><dd><a href={`https://doi.org/${m.doi}`} target="_blank" rel="noreferrer">{m.doi}</a></dd>{/if}
         {#if m.files.some((f) => f.path === 'provenance/model/model.xml')}<dt>fitted model</dt><dd><code>provenance/model/model.xml</code> (SBML)</dd>{/if}
       </dl>
-      {#if bad.length}<p class="mismatch" data-testid="mismatch-list">Files that do not match the manifest: {#each bad as c}<code>{c.path}</code>{c.error ? ` (${c.error})` : ''} {/each}</p>{/if}
+      {#if b.problems.length}<ul class="mismatch" data-testid="mismatch-list">{#each b.problems.slice(0, 20) as p}<li>{p.message}</li>{/each}</ul>{/if}
     </section>
     <section>
       <h2>Known issues</h2>
@@ -46,11 +45,11 @@
         <p class="dim">Not recorded in this bundle.</p>
       {:else}<p class="dim">None open.</p>{/if}
     </section>
-    {#if m.warnings.length || b.notices.length}
+    {#if m.warnings.length || b.notices.length || b.warnings.length}
       <section>
         <h2>Warnings</h2>
         {#each m.warnings as w}<p class="warn">{w.code ? `[${w.code}] ` : ''}{w.message}{w.issue ? ` (${w.issue})` : ''}</p>{/each}
-        {#each b.notices as n}<p class="dim">{n}</p>{/each}
+        {#each [...b.warnings, ...b.notices] as n}<p class="dim">{n}</p>{/each}
       </section>
     {/if}
     {#if panel}
@@ -84,6 +83,6 @@
   .link { border: none; background: none; color: inherit; text-decoration: underline; padding: 0; font-weight: 600; }
   .issue { background: var(--pkv-surface-2); border-left: 3px solid var(--pkv-warn-border); padding: 4px 8px; }
   .warn { background: var(--pkv-warn-bg); color: var(--pkv-warn-ink); padding: 4px 8px; border-radius: 4px; }
-  .mismatch { background: var(--pkv-bad-bg); color: var(--pkv-bad-ink); padding: 4px 8px; border-radius: 4px; }
+  .mismatch { background: var(--pkv-bad-bg); color: var(--pkv-bad-ink); padding: 4px 8px 4px 22px; border-radius: 4px; overflow-wrap: anywhere; }
   .dim { color: var(--pkv-ink-2); }
 </style>

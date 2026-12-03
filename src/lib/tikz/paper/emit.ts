@@ -205,19 +205,27 @@ export async function emitPaper(model: BuiltModel, layout: Layout, s: Settings, 
   const bar = layout.colorbar
   if (bar) {
     const stops = stopsFor(s.colormap, bar.color)
+    const flat = bar.horizontal
     for (let i = 0; i < 64; i++) {
       const [r, g, b] = rgb(sample(stops, (i + 0.5) / 64))
+      const overlap = i < 63 ? 0.05 : 0
       const lo = bar.top + bar.height - (bar.height * i) / 64
-      out.push(`\\fill[fill={rgb,255:red,${r};green,${g};blue,${b}}] ${at(bar.left, lo)} rectangle ${at(bar.left + bar.width, lo - bar.height / 64 - (i < 63 ? 0.05 : 0))};`)
+      const x = bar.left + (bar.width * i) / 64
+      const [from, to] = flat ? [at(x, bar.top + bar.height), at(x + bar.width / 64 + overlap, bar.top)] : [at(bar.left, lo), at(bar.left + bar.width, lo - bar.height / 64 - overlap)]
+      out.push(`\\fill[fill={rgb,255:red,${r};green,${g};blue,${b}}] ${from} rectangle ${to};`)
     }
     out.push(`\\draw[black!60, line width=0.3pt] ${at(bar.left, bar.top)} rectangle ${at(bar.left + bar.width, bar.top + bar.height)};`)
     for (const t of bar.ticks) {
+      const x = bar.left + t.at * bar.width
       const y = bar.top + (1 - t.at) * bar.height
-      out.push(`\\draw[black!60, line width=0.3pt] ${at(bar.left + bar.width, y)} -- ${at(bar.left + bar.width + 0.6, y)};`)
-      if (t.label) out.push(`\\node[anchor=west, font=${font(fonts.tick)}, inner sep=0pt] at ${at(bar.left + bar.width + 1, y)} {${tex(t.label)}};`)
+      const end = bar.top + bar.height
+      out.push(`\\draw[black!60, line width=0.3pt] ${flat ? `${at(x, end)} -- ${at(x, end + 0.6)}` : `${at(bar.left + bar.width, y)} -- ${at(bar.left + bar.width + 0.6, y)}`};`)
+      if (!t.label) continue
+      const box = flat ? layout.boxes.find((b) => b.role === 'cbar-tick' && Math.abs(b.cx - x) < 0.01) : null
+      out.push(flat ? `\\node[font=${font(fonts.tick)}, inner sep=0pt] at ${at(x, box?.cy ?? end + 2)} {${tex(t.label)}};` : `\\node[anchor=west, font=${font(fonts.tick)}, inner sep=0pt] at ${at(bar.left + bar.width + 1, y)} {${tex(t.label)}};`)
     }
     const box = layout.boxes.find((b) => b.role === 'cbar-label')
-    if (box) out.push(`\\node[rotate=90, font=${font(fonts.label)}, inner sep=0pt] at ${at(box.cx, box.cy)} {${texPaper(bar.title, model.symbols)}};`)
+    if (box) out.push(`\\node[${flat ? '' : 'rotate=90, '}font=${font(fonts.label)}, inner sep=0pt] at ${at(box.cx, box.cy)} {${texPaper(bar.title, model.symbols)}};`)
   }
   // the trailing % keeps the line end from widening a standalone page
   out.push('\\end{tikzpicture}%', '')

@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { LoadedBundle } from '../model/bundle'
   import { app, SECTIONS } from './state.svelte'
+  import RunProvenance from './RunProvenance.svelte'
   import { gofByLayer, gofPoints } from '../derive/trajectories'
   import { layerLabel, fmt } from '../panels/common'
   import { PANELS } from '../panels/registry'
@@ -21,7 +22,7 @@
   const estimates = $derived(hasLabels(ident) ? summarise(ident) : null)
   const gof = $derived(t ? gofByLayer(gofPoints(t)) : null)
   const m = $derived(bundle.meta)
-  const vstate = $derived(app.verifyProgress[m.bundleId] ?? bundle.verifyState)
+  const vstate = $derived(bundle.verifyState)
   const panels = $derived(PANELS.filter((p) => p.workflow === 'any' || m.workflows.includes(p.workflow)))
   const unavailable = $derived(panels.filter((p) => !availability(p, bundle).ok))
 </script>
@@ -37,8 +38,8 @@
   <div class="tiles">
     <div class="tile" data-testid="tile-verify">
       <span class="k">Verification</span>
-      <span class="v" class:good={vstate === 'verified'} class:badv={vstate === 'mismatch' || vstate === 'error'}>{vstate === 'verified' ? '✔ verified' : vstate}</span>
-      <span class="s">{m.files.length} files, sha256 recomputed</span>
+      <span class="v" class:good={vstate === 'verified'} class:badv={vstate !== 'verified'}>{vstate === 'verified' ? '✔ verified' : '✖ unverified'}</span>
+      <span class="s">{vstate === 'verified' ? `${m.files.length} files: sha256, sizes and contract` : `${bundle.problems.length} integrity problem(s)`}</span>
     </div>
     {#if gof}
       <div class="tile" data-testid="tile-r2">
@@ -86,6 +87,7 @@
     <h2>Not available in this bundle</h2>
     <ul class="na">{#each unavailable as p}<li><b>{p.title}</b>: {availability(p, bundle).reason}</li>{/each}</ul>
   {/if}
+  {#key bundle}<RunProvenance {bundle} />{/key}
   <h2>Sections</h2>
   <div class="secs">
     {#each SECTIONS.filter((s) => s.id !== 'overview' && (s.id !== 'compare' || app.bundles.length > 1)) as s}

@@ -111,7 +111,7 @@
         <thead><tr><th></th><th>A (before)</th><th>B (after)</th></tr></thead>
         <tbody>
           <tr><th>bundle</th><td>{cmp.provenance.a.label} <code>{cmp.provenance.a.bundleId}</code></td><td>{cmp.provenance.b.label} <code>{cmp.provenance.b.bundleId}</code></td></tr>
-          <tr><th>sha256</th><td class="st-{A.verifyState}">{A.verifyState}</td><td class="st-{B.verifyState}">{B.verifyState}</td></tr>
+          <tr><th>integrity</th><td class="st-{A.verifyState}">{A.verifyState}</td><td class="st-{B.verifyState}">{B.verifyState}</td></tr>
           <tr><th>PhosKinTime</th><td>{cmp.provenance.a.version}</td><td>{cmp.provenance.b.version}</td></tr>
           <tr><th>commit</th><td><code>{cmp.provenance.a.commit.slice(0, 10)}</code></td><td><code>{cmp.provenance.b.commit.slice(0, 10)}</code> {cmp.provenance.sameCommit ? '(same)' : ''}</td></tr>
           <tr><th>config sha256</th><td><code>{cmp.provenance.a.config.slice(0, 12)}</code></td><td><code>{cmp.provenance.b.config.slice(0, 12)}</code> <b class:diff={!cmp.provenance.sameConfig}>{cmp.provenance.sameConfig ? 'same' : 'differs'}</b></td></tr>
@@ -193,7 +193,7 @@
             <Dot data={logPairs} x="la" y="lb" r={2.5} fill="group" opacity={0.7} title={(d: any) => `${d.name}: ${d.a.toPrecision(4)} → ${d.b.toPrecision(4)}`} />
             <RegressionY data={logPairs} x="la" y="lb" stroke="var(--pkv-ink)" confidence={0.95} />
           </Plot>
-          <Plot height={200} grid x={{ type: 'band', label: 'group' }} y={{ label: 'log2(B / A)' }}>
+          <Plot zoom="params-box" height={200} grid x={{ type: 'band', label: 'group' }} y={{ label: 'log2(B / A)' }}>
             <BoxY data={byGroup} x="group" y="log2ratio" fill="#c6d9ec" tickMedian={{ stroke: 'var(--pkv-ink)', strokeWidth: 2 }} />
           </Plot>
           <p class="dim">Box: Tukey 1.5 × IQR whiskers, spread of the parameter change within each group.</p>

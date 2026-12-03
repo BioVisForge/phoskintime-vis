@@ -364,7 +364,12 @@ async function emitPlot(p: EmitPlot, c: Ctx, texMax: number): Promise<string> {
       stops.push(`rgb255=(${parseInt(h.slice(1, 3), 16)},${parseInt(h.slice(3, 5), 16)},${parseInt(h.slice(5, 7), 16)})`)
     }
     axisOpts.push(`colormap={${name}}{${stops.join(' ')}}`, `point meta min=${short(Math.min(...d))}`, `point meta max=${short(Math.max(...d))}`)
-    if (colorOpt.legend) axisOpts.push(`colorbar`, `colorbar style={ylabel={${tex(colorOpt.label ?? '')}}, width=2mm}`)
+    if (colorOpt.legend) {
+      // an explicit tick format: PGFPlots' default for ranges like ±0.1 does not compile with every font
+      const m = Math.max(...d.map(Math.abs))
+      const format = m >= 1e-3 && m < 1e5 ? `/pgf/number format/fixed, /pgf/number format/precision=${Math.max(0, 2 - Math.floor(Math.log10(m)))}` : '/pgf/number format/sci, /pgf/number format/sci E'
+      axisOpts.push(`colorbar`, `colorbar style={ylabel={${tex(colorOpt.label ?? '')}}, width=2mm, scaled y ticks=false, yticklabel style={${format}}}`)
+    }
     c.libs.add('colormaps')
   }
   if (typeof o.title === 'string' && o.title) axisOpts.push(`title={${tex(o.title)}}`)

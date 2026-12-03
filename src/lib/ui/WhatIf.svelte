@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { bestBounds } from '../derive/bounds'
   import { Plot, Line, DifferenceY, Dot } from '../plot'
   import { app } from './state.svelte'
   import { EngineHttpSource } from '../sources/engine'
@@ -6,7 +7,7 @@
   import { trajRows, paramLabel, groupLabel, TIME_TICKS, proteins, type TrajRow } from '../panels/common'
   import { parameterValues } from '../derive/compare'
   import type { Table } from '../model/types'
-  import { num, str, toCsv } from '../transforms/table'
+  import { toCsv } from '../transforms/table'
   import { download } from '../export/figure'
 
   let url = $state('http://127.0.0.1:8765')
@@ -43,9 +44,8 @@
     if (!bb || !bb.hasTable('trajectories') || !bb.hasTable('parameters')) return
     Promise.all([bb.table('trajectories'), parameterValues(bb), bb.table('parameters')]).then(([t, pv, pt]: [Table, Awaited<ReturnType<typeof parameterValues>>, Table]) => {
       base = trajRows(t, { best: true })
-      const N = str(pt, 'name'), LO = num(pt, 'lower'), HI = num(pt, 'upper')
-      const bounds = new Map(N.map((n, i) => [n, [LO[i], HI[i]]]))
-      params = pv.map((p) => ({ name: p.name, value: p.value, group: p.group ?? null, lo: bounds.get(p.name)?.[0] ?? p.value / 10, hi: bounds.get(p.name)?.[1] ?? p.value * 10 }))
+      const bounds = bestBounds(pt)
+      params = pv.map((p) => ({ name: p.name, value: p.value, group: p.group ?? null, lo: bounds.get(p.name)?.lo ?? p.value / 10, hi: bounds.get(p.name)?.hi ?? p.value * 10 }))
       protein = proteins(t)[0]
     })
   })

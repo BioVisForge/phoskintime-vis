@@ -66,6 +66,7 @@ class Bundle:
     def __init__(self, name: str, contract: str = "1.0"):
         self.name = name
         self.tables = table_defs(contract)
+        self.draft = contract.endswith("draft")
         self.files: dict[str, bytes] = {}
         self.entries: list[dict] = []
         self.manifest: dict = {}
@@ -131,6 +132,13 @@ class Bundle:
 
     def finish(self, manifest: dict) -> dict:
         m = copy.deepcopy(manifest)
+        if not self.draft:  # a published contract: every table is present or declared missing with a reason
+            have = {e.get("table") for e in self.entries}
+            declared = {x["artifact"].split(":")[0] for x in m["missing"] + m["skipped"]}
+            for t in self.tables:
+                if t not in have and t not in declared:
+                    m["missing"].append({"artifact": t, "reason": f"Spec fixture {self.name}: not included.",
+                                         "workflow": m["workflows"][0]})
         m["files"] = sorted(self.entries, key=lambda e: e["path"])
         ident = sha256_bytes("".join(e["sha256"] for e in m["files"]).encode())
         m["bundle_id"] = f"pkt-{ident[:16]}"
@@ -412,6 +420,13 @@ def make_network(variant: str = "base") -> Bundle:
         pmeta.append({"name": n, "label": label, "group": g, "unit": gm["unit"]})
         for key, val in zip(prow.keys(), ["networkmodel", "fit", "best", n, g, label, p, None, k, float(v), 1e-5, 100.0, gm["unit"]]):
             prow[key].append(val)
+    # every start's values, as PhosKinTime writes them (its own generator: the other numbers do not change)
+    rng_ms = np.random.default_rng(404)
+    for start in range(20):
+        for (n, g, p, k), v in zip(plist_out, vals_out):
+            for key, val in zip(prow.keys(), ["networkmodel", "multistart", f"start{start}", n, g, gl.get(g, {"label": None})["label"], p, None, k,
+                                              float(v * rng_ms.lognormal(0, 0.08)), None, None, None]):
+                prow[key].append(val)
     b.add_table("parameters", prow)
     param_names = [x[0] for x in plist_out]
 
@@ -733,9 +748,20 @@ def make_network_v11() -> Bundle:
     b.add_table("metrics", met)
 
     knots = np.linspace(0.0, 60.0, 61)
-    b.add_table("kinase_activity", {"workflow": ["networkmodel"] * knots.size, "kinase": ["K01"] * knots.size,
-                                    "time": knots, "value": 0.1 * curve(knots, 1.0, 5.0, 100.0),
-                                    "representation": ["rhs_pchip"] * knots.size}, units={"time": "min"})
+    kinases = ["K01", "K02"]
+    b.add_table("kinase_activity", {"workflow": ["networkmodel"] * (2 * knots.size), "kinase": [k for k in kinases for _ in knots],
+                                    "time": np.tile(knots, 2),
+                                    "value": np.concatenate([0.1 * curve(knots, 1.0, 5.0, 100.0), 0.2 * curve(knots, 0.6, 12.0, 80.0)]),
+                                    "representation": ["rhs_pchip"] * (2 * knots.size)}, units={"time": "min"})
+    site_states = [f"{p}_{sites[p]}" for p in proteins]
+    b.add_array("matrix_W_site_kinase", np.array([[0.7, 0.3], [0.0, 1.0]]), ["row", "col"])
+    labels = [(0, i, s) for i, s in enumerate(site_states)] + [(1, i, k) for i, k in enumerate(kinases)]
+    b.add_table("matrix_labels", {"matrix": ["matrix_W_site_kinase"] * len(labels), "axis": [a for a, _, _ in labels],
+                                  "position": [i for _, i, _ in labels], "label": [s for _, _, s in labels]})
+    b.add_table("multistart", {"workflow": ["networkmodel"] * 2, "start": [0, 1], "objective": [0.0391, 0.0398],
+                               "converged": [True, False], "selected": [True, False],
+                               "convergence_status": ["converged", "near_converged"], "accepted": [True, True],
+                               "kkt_residual": [2e-8, 4e-5]})
     ss_states = [(p, s) for p in proteins for s in ("R", "P_unphos", "P_phos", "P_total")]
     b.add_table("steady_state", {"workflow": ["networkmodel"] * len(ss_states), "protein": [p for p, _ in ss_states],
                                  "state": [s for _, s in ss_states], "time": [20160.0] * len(ss_states),
@@ -759,7 +785,7 @@ def make_network_v11() -> Bundle:
     m["producer"]["phoskintime_version"] = "0.7.0"
     m["producer"]["doi"] = "10.5281/zenodo.15334702"
     for art in ("posterior_draws", "embeddings", "convergence", "pareto", "knockouts", "perturbations",
-                "parameter_profiles", "perturbation_samples", "multistart", "sensitivity", "matrix_labels"):
+                "parameter_profiles", "perturbation_samples", "sensitivity"):
         m["missing"].append({"artifact": art, "reason": f"Spec fixture network-v11: no {art}.", "workflow": "networkmodel"})
     b.finish(m)
     return b
