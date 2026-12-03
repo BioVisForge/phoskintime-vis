@@ -32,6 +32,7 @@ missing or not in the bundle; **substituted** = an honest replacement for a char
 | `nm-residuals` | Residuals | networkmodel | `networkmodel/export.py:1593` `export_residuals` | full | P2, P12 |
 | `heatmap` | Time × state heatmap (log2 FC) | any | — (viewer extra) | viewer-extra | P8 |
 | `nm-kinase` | Kinase activity | networkmodel | `networkmodel/export.py:1441` `export_kinase_activities (RHS: backend.py:291 rhs)` | partial | — |
+| `nm-identifiability` | Identifiability | networkmodel | — (viewer extra) | viewer-extra | — |
 | `nm-param-dist` | Parameter distributions | networkmodel | `networkmodel/Insights.py:391` `run_parameter_diagnostics (_hist)` | partial | — |
 | `nm-param-corr` | Parameter correlations | networkmodel | `networkmodel/export.py:1511` `export_param_correlations` | substituted | — |
 | `nm-param-parallel` | Parameter vectors (parallel coordinates) | networkmodel | — (viewer extra) | viewer-extra | P7 |

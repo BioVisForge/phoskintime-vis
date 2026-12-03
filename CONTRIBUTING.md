@@ -19,7 +19,10 @@
 
 1. `npm run sync-contracts -- <phoskintime checkout> <ref>`. It fails if a new **major** has no adapter.
 2. Add `src/lib/contracts/adapters/v<major>.ts` mapping the manifest to `BundleMeta`, and register it in `adapters/index.ts`. Panels do not change.
-3. Generate fixtures with the upstream `phoskintime bundle` command, if it exists, and run all tests.
+3. Generate fixtures with the upstream command, from the upstream checkout, with the output outside it:
+   `pixi run phoskintime bundle create --synthetic-fixtures --out <dir>`, then
+   `pixi run phoskintime bundle verify <dir>/network.pkt.zip`. Copy the zip to
+   `tests/fixtures/upstream-<X.Y>/`, record the commit in its `SOURCE.md`, and run all tests.
 
 ## Visual regression baselines
 

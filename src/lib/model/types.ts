@@ -80,6 +80,8 @@ export interface BundleMeta {
   gitCommit: string
   gitBranch: string | null
   repository: string | null
+  /** PhosKinTime's DOI as the producer recorded it. */
+  doi: string | null
   workflows: string[]
   modelId: string
   modelVariant: string | null

@@ -6,12 +6,19 @@
   import { PANELS } from '../panels/registry'
   import { availability } from '../panels/availability'
   import type { Table } from '../model/types'
+  import { hasLabels, parameterIdentifiability, summarise, type ParameterIdentifiability } from '../derive/identifiability'
 
   let { bundle }: { bundle: LoadedBundle } = $props()
   let t = $state.raw<Table | null>(null)
   $effect(() => {
     if (bundle.hasTable('trajectories')) bundle.table('trajectories').then((x) => (t = x))
   })
+  let ident = $state.raw<ParameterIdentifiability[]>([])
+  $effect(() => {
+    ident = []
+    if (bundle.hasTable('parameters', ['identifiability_label'])) bundle.table('parameters').then((x) => (ident = parameterIdentifiability(x)))
+  })
+  const estimates = $derived(hasLabels(ident) ? summarise(ident) : null)
   const gof = $derived(t ? gofByLayer(gofPoints(t)) : null)
   const m = $derived(bundle.meta)
   const vstate = $derived(app.verifyProgress[m.bundleId] ?? bundle.verifyState)
@@ -45,10 +52,17 @@
         <span class="s">robust σ {fmt(gof.overall.sigma, 3)}</span>
       </div>
     {/if}
+    {#if estimates}
+      <a class="tile" href="#/parameters/nm-identifiability" data-testid="tile-estimates">
+        <span class="k">Parameters that are estimates</span>
+        <span class="v">{estimates.estimates}/{estimates.total}</span>
+        <span class="s">two-sided data-only profile{estimates.setByPrior ? `; ${estimates.setByPrior} set by the prior` : ''}</span>
+      </a>
+    {/if}
     <div class="tile">
       <span class="k">Open known issues</span>
       <span class="v">{m.knownIssuesOpen === null ? 'n/a' : m.knownIssuesOpen.length}</span>
-      <span class="s">{m.knownIssuesOpen === null ? 'not recorded' : m.knownIssuesOpen.map((k) => k.id).join(', ') || 'none'}</span>
+      <span class="s">{m.knownIssuesOpen === null ? 'not recorded' : m.knownIssuesOpen.length > 10 ? 'listed in the inspector (ⓘ)' : m.knownIssuesOpen.map((k) => k.id).join(', ') || 'none'}</span>
     </div>
     <div class="tile">
       <span class="k">Panels available</span>
@@ -88,6 +102,8 @@
   .lede dd { margin: 0; }
   .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: var(--pkv-space-3); margin-bottom: var(--pkv-space-4); }
   .tile { background: var(--pkv-surface); border: 1px solid var(--pkv-border); border-radius: var(--pkv-radius); padding: var(--pkv-space-3); display: flex; flex-direction: column; gap: 2px; }
+  a.tile { text-decoration: none; color: var(--pkv-ink); }
+  a.tile:hover { border-color: var(--pkv-accent); }
   .k { font-size: var(--pkv-text-sm); color: var(--pkv-ink-2); }
   .v { font-size: 1.6rem; font-weight: 650; font-variant-numeric: tabular-nums; }
   .good { color: var(--pkv-ok-ink); } .badv { color: var(--pkv-bad-ink); }

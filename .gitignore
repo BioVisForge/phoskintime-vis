@@ -161,6 +161,7 @@ vite.config.ts.timestamp-*
 dist/
 dist-single/
 tests/fixtures/out/
+tests/fixtures/upstream/
 tests/reference/out/
 test-results/
 playwright-report/

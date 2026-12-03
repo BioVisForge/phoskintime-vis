@@ -7,7 +7,7 @@ import { app } from '../ui/state.svelte'
 import { download } from './figure'
 import { exportTarget, type Format, type ExportFile } from './formats'
 import { FitError, type FitIssue } from './compose'
-import type { ExportTarget } from './render'
+import { NothingToDraw, type ExportTarget } from './render'
 import { exportFilename, loadSettings, type ExportSettings } from './settings'
 
 /** Column units from the bundle's table definitions (CSV header). */
@@ -61,16 +61,22 @@ export function openExport(ids: string[], all = false, extra: { formats?: Format
 /**
  * Export every target in every format. A target that does not fit its width is not exported; the
  * others still run so that one FitError lists every such panel, and no partial set is returned.
+ * In a set, a panel with nothing to draw is skipped and named in not-exported.txt.
  */
 export async function runExport(targets: ExportTarget[], formats: Format[], s: ExportSettings, onProgress?: (msg: string) => void): Promise<ExportFile[]> {
   const files: ExportFile[] = []
   const issues: FitIssue[] = []
+  const empty: string[] = []
   for (const t of targets) {
     for (const f of formats) {
       onProgress?.(`${t.title}: ${f.toUpperCase()}`)
       try {
         files.push(await exportTarget(t, f, s))
       } catch (e) {
+        if (e instanceof NothingToDraw && targets.length > 1) {
+          empty.push(e.message)
+          break
+        }
         if (!(e instanceof FitError)) throw e
         // same figure, same width: the other formats would not fit either
         for (const i of e.issues) if (!issues.some((x) => x.panelId === i.panelId)) issues.push(i)
@@ -79,6 +85,7 @@ export async function runExport(targets: ExportTarget[], formats: Format[], s: E
     }
   }
   if (issues.length) throw new FitError(issues)
+  if (empty.length) files.push({ name: 'not-exported.txt', data: new TextEncoder().encode(`${empty.join('\n')}\n`), mime: 'text/plain' })
   return files
 }
 

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { app, pick } from '../../ui/state.svelte'
-  import { Plot, Line, RectY } from '../../plot'
+  import { Plot, Line, RectY, BarX } from '../../plot'
   import type { PanelProps } from '../types'
   import type { Table } from '../../model/types'
   import { num, str } from '../../transforms/table'
@@ -23,21 +23,31 @@
   const sel = $derived(rows.filter((r) => r.protein === protein))
   const tmax = $derived(Math.max(...rows.map((r) => r.time)))
   const lastT = $derived(tmax)
+  /** PhosKinTime 0.7.0 stores only the end of the long simulation: levels, not dynamics */
+  const single = $derived(new Set(rows.map((r) => r.time)).size === 1)
   const dy = $derived(histogram(rows.filter((r) => r.time === lastT && r.dydt !== null).map((r) => Math.log10(Math.max(r.dydt!, 1e-300))), 100))
   $effect(() => {
     report.rows = rows
-    report.notes = [`Per-protein dynamics until steady state (x is symlog with linthresh 10 when t > 100, as plot_steady_state_all). Right: histogram (100 bins) of log10 |dy/dt| at the last time point. PhosKinTime computes |dy/dt| with the legacy numba RHS, which differs from the JAX RHS used for fitting (KNOWN_ISSUES N10), so treat it as indicative.`]
+    report.notes = single
+      ? [`The bundle stores a single time point (t = ${lastT} min, the end of the long steady-state simulation), so these are levels per state, not dynamics. Values are model levels, not fold changes.`]
+      : [`Per-protein dynamics until steady state (x is symlog with linthresh 10 when t > 100, as plot_steady_state_all).${dy.length ? ' Right: histogram (100 bins) of log10 |dy/dt| at the last time point. Before PhosKinTime 0.7.0, |dy/dt| came from the legacy numba RHS, which differs from the RHS used for fitting (KNOWN_ISSUES N10), so treat it as indicative.' : ''}`]
   })
 </script>
 
-{#if !t}<Loading />{:else}
+{#if !t}<Loading />{:else if single}
+  <Plot height={Math.max(160, 22 * sel.length + 60)} marginLeft={110} grid x={{ label: 'Level at the last time point' }} y={{ type: 'band', label: '', domain: sel.map((r) => r.state) }}>
+    <BarX data={sel.filter((r) => r.value !== null)} x="value" y="state" fill="#6baed6" />
+  </Plot>
+{:else}
   <div class="two">
     <Plot height={240} grid x={{ type: tmax > 100 ? 'symlog' : 'linear', constant: 10, ...(tmax > 100 ? { ticks: symlogTicks(tmax) } : {}), label: 'Time (min)' }} y={{ label: 'Conc (a.u.)' }} color={{ legend: true }}>
       <Line data={sel} x="time" y="value" z="state" stroke="state" />
     </Plot>
-    <Plot height={240} grid x={{ label: `log10 |dy/dt| at t = ${lastT}` }} y={{ label: 'states' }}>
-      <RectY data={dy} x1="x1" x2="x2" y1={0} y2="count" fill="#888" />
-    </Plot>
+    {#if dy.length}
+      <Plot height={240} grid x={{ label: `log10 |dy/dt| at t = ${lastT}` }} y={{ label: 'states' }}>
+        <RectY data={dy} x1="x1" x2="x2" y1={0} y2="count" fill="#888" />
+      </Plot>
+    {/if}
   </div>
 {/if}
 <style>.two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }</style>

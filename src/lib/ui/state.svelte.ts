@@ -64,7 +64,8 @@ class AppState {
   theme = $state<'light' | 'dark'>('light')
   density = $state<'comfortable' | 'compact'>('comfortable')
   sidebarOpen = $state(true)
-  inspectorOpen = $state(true)
+  /** closed to start with on narrow windows, where it would squeeze the plots */
+  inspectorOpen = $state(typeof window === 'undefined' || window.innerWidth >= 1200)
   paletteOpen = $state(false)
   /** Panel whose definition the inspector shows. */
   focusPanel = $state<string | null>(null)

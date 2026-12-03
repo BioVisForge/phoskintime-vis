@@ -2,6 +2,7 @@ import type { LoadedBundle } from '../model/bundle'
 import { num, str } from '../transforms/table'
 import { alignParameters, alignTrajectories, compareMetrics, issueDiff, type NamedValue, type TrajPoint } from '../transforms/compare'
 import { bestRows, gofByLayer, gofPoints } from './trajectories'
+import { parameterIdentifiability } from './identifiability'
 import { timed } from '../perf/spans'
 
 export async function parameterValues(b: LoadedBundle): Promise<NamedValue[]> {
@@ -11,11 +12,14 @@ export async function parameterValues(b: LoadedBundle): Promise<NamedValue[]> {
   const N = str(t, 'name')
   const V = num(t, 'value')
   const meta = new Map(b.meta.parameters.map((p) => [p.name, p]))
+  const ident = new Map(parameterIdentifiability(t).map((x) => [x.name, x]))
   const out: NamedValue[] = []
   for (let i = 0; i < t.rows; i++) {
     if (sid[i] !== target) continue
     const m = meta.get(N[i]!)
-    out.push({ name: N[i]!, value: V[i], group: m?.group ?? null, label: m?.label ?? null, unit: m?.unit ?? null })
+    const x = ident.get(N[i]!)
+    const recorded = x && x.label !== null
+    out.push({ name: N[i]!, value: V[i], group: m?.group ?? null, label: m?.label ?? null, unit: m?.unit ?? null, identifiability: x?.label ?? null, estimate: recorded ? x.isEstimate : null })
   }
   return out
 }

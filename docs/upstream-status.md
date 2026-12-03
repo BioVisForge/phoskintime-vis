@@ -1,5 +1,28 @@
 # Upstream status: where PhosKinTime is today
 
+## PhosKinTime 0.7.0 (read 2026-12-03)
+
+Read from the local checkout `phoskintime-arch`, branch `final/v0.7.0-arch`, commit `581021b`. Not
+yet on `global`, not tagged. Nothing there was modified; the two bundle commands and the
+`simulate` commands were run with their output outside the checkout.
+
+| Topic | State | Here |
+|---|---|---|
+| run bundle contract | **published**: 1.0 and 1.1 (runs write 1.1) | vendored in `contracts/phoskintime/1.0/` and `1.1/` |
+| library layout | package `phoskintime/`; schemas in `phoskintime/common/bundle/schema/` | `sync-contracts` reads that path |
+| 1.1 | identifiability columns, `provenance/model/model.xml`, `profiles/profile_walk.json`; no `resim/` | Identifiability panel, profile thresholds, comparison flags |
+| workflows | `networkmodel` only | the 1.0 draft is retired except for legacy protwise bundles |
+| experiment bundles | `phoskintime.experiment_bundle/1`, no published schema | not loaded; plan in `docs/design/EXPERIMENTS_AND_BROWSER_ENGINE.md` |
+| browser engine | `phoskintime simulate web` (sbmlsim-core) | not embedded; same plan |
+| engine server (`pktengine`) | not planned upstream | our draft and mock remain behind `?engine=mock` |
+
+Problems found and proposals: `docs/upstream-proposals.md`.
+
+The rest of this page is the record of the first read (2026-11-26), on which the panel parity
+references are based.
+
+# First read (2026-11-26)
+
 Read on 2026-11-26 from the local checkout `phoskintime-sci` (branch `sci/2026-12`, chosen by the
 repository owner as the reference). Nothing in that checkout was modified; only `git`, `grep` and
 file reads were used.
@@ -97,13 +120,3 @@ When PhosKinTime removes these functions, keep the references: they record the l
 
 `npm run sync-contracts -- <phoskintime checkout or git ref>` replaces a draft once upstream publishes `common/bundle/schema/manifest-*.schema.json`.
 
-## PhosKinTime 0.7.0 bundle contract (reported 2026-12-01, not yet on `global`)
-
-Reported by the PhosKinTime side; not verified here until their release is on `global`.
-
-| Change | Here |
-|---|---|
-| kinase_activity representation `rhs_pchip` (N17 fixed) | handled by the Kinase panel; `rhs_step` and `export_linear` still work |
-| `contracts/phoskintime/<X.Y>/tables.json` published | `sync-contracts` vendors it |
-| contract 1.0 STABLE | open: run `sync-contracts` once it is on `global`, then set `adapterV1` to `1.0`, `draft: false` |
-| `workflows` is `networkmodel` only | protwise panels and fixture are kept as legacy, for older bundles; decide at the 1.0 switch how the fixture validates |

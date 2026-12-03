@@ -23,6 +23,8 @@ import PwGof from './protwise/Gof.svelte'
 import Kl from './protwise/Kl.svelte'
 import RegMse from './protwise/RegMse.svelte'
 import Profiles from './protwise/Profiles.svelte'
+import Identifiability from './networkmodel/Identifiability.svelte'
+import { IDENTIFIABILITY_COLUMNS } from '../derive/identifiability'
 import NmGof from './networkmodel/Gof.svelte'
 import TimeSeries from './networkmodel/TimeSeries.svelte'
 import AllTrajectories from './networkmodel/AllTrajectories.svelte'
@@ -117,6 +119,9 @@ export const PANELS: PanelDef[] = [
   { id: 'nm-kinase', tikz: { orientation: 'landscape', legend: 'top' }, topic: 'dynamics', title: 'Kinase activity', workflow: 'networkmodel', section: 'networkmodel: inputs', requires: [{ table: 'kinase_activity', columns: ['kinase', 'time', 'value', 'representation'] }], minSchema: '1.0',
     parity: ref(EX, 'export_kinase_activities (RHS: backend.py:291 rhs)', 1441), coverage: 'partial', patterns: [],
     description: 'Top 10 kinases, drawn as the RHS uses them (PCHIP samples, or a step in older bundles) when the bundle has that representation; otherwise the interpolated export with an N17 warning.', component: Kinase },
+  { id: 'nm-identifiability', tikz: { orientation: 'portrait' }, topic: 'parameters', title: 'Identifiability', workflow: 'networkmodel', section: 'networkmodel: parameters', requires: [{ table: 'parameters', columns: IDENTIFIABILITY_COLUMNS }], minSchema: '1.1',
+    parity: null, coverage: 'viewer-extra', patterns: [],
+    description: 'Data-only profile interval, data-only optimum (cross) and fitted value per parameter. Filled dot: an estimate (“estimate (two-sided)”, not set by the prior); open dot: not an estimate. Solid line with end bar: an interval limit; dashed: no limit on that side; no line: not assessed.', component: Identifiability },
   { id: 'nm-param-dist', tikz: { aspect: 0.7 }, topic: 'parameters', title: 'Parameter distributions', workflow: 'networkmodel', section: 'networkmodel: parameters', requires: [PARAMS], minSchema: '1.0',
     parity: ref('networkmodel/Insights.py', 'run_parameter_diagnostics (_hist)', 391), coverage: 'partial', patterns: [],
     description: 'Histogram of best-fit values per parameter group (labels and units from the manifest). PhosKinTime also box-plots c_k across Pareto solutions, which the bundle does not contain.', component: ParamDist },
@@ -137,7 +142,7 @@ export const PANELS: PanelDef[] = [
     description: 'Two objectives of the stored front, picked solution ringed; brush to choose solutions.', component: Pareto },
   { id: 'nm-profile', tikz: { aspect: 0.7 }, topic: 'uncertainty', title: 'Profile likelihood', workflow: 'networkmodel', section: 'networkmodel: optimisation', requires: [{ table: 'profile_likelihood', columns: ['name', 'grid_value', 'delta', 'space', 'statistic'] }], minSchema: '1.0',
     parity: ref(BI, '_plot_profile', 575), coverage: 'partial', patterns: [],
-    description: 'Δ objective along each profiled parameter’s grid, with the grid space and statistic stated by the bundle (N13).', component: Profile },
+    description: 'Δ objective along each profiled parameter’s grid, with the grid space and statistic the bundle states; with contract 1.1 also the threshold, the interval limits, the fitted value and the data-only optimum.', component: Profile },
   { id: 'nm-post-trace', tikz: { orientation: 'landscape', aspect: 0.5 }, topic: 'uncertainty', title: 'Posterior trace', workflow: 'networkmodel', section: 'networkmodel: posterior', requires: [PARAMS], arrays: ['posterior_draws'], minSchema: '1.0',
     parity: ref(BI, '_plot_posterior (trace)', 1384), coverage: 'full', patterns: [],
     description: 'Draws against sample index, chains concatenated (coloured by chain).', component: PosteriorTrace },
@@ -158,7 +163,7 @@ export const PANELS: PanelDef[] = [
     description: 'Top 30 μ* bars, σ bars and a brushable μ*–σ scatter per output.', component: NmSensitivity },
   { id: 'nm-steady', tikz: { aspect: 0.65 }, topic: 'network', title: 'Steady state', workflow: 'networkmodel', section: 'networkmodel: sensitivity and state', requires: [{ table: 'steady_state', columns: ['protein', 'state', 'time', 'value'] }], minSchema: '1.0',
     parity: ref('networkmodel/SteadyStateAnalysis.py', 'plot_steady_state_all', 124), coverage: 'partial', patterns: [],
-    description: 'Per-protein dynamics to steady state and the |dy/dt| distribution (legacy RHS, N10).', component: Steady },
+    description: 'Per-protein dynamics to steady state and the |dy/dt| distribution; PhosKinTime 0.7.0 bundles store only the levels at the end of the long simulation.', component: Steady },
   { id: 'nm-insights', tikz: { aspect: 0.75 }, topic: 'network', title: 'Insights', workflow: 'networkmodel', section: 'networkmodel: sensitivity and state', requires: [TRAJ], minSchema: '1.0',
     parity: ref('networkmodel/Insights.py', 'run_network_diagnostics / run_trajectory_feature_export', 129), coverage: 'partial', patterns: [],
     description: 'Network degree histograms and top-30 trajectory amplitudes per layer.', component: Insights },

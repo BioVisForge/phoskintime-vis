@@ -22,3 +22,8 @@ export function fixtureSource(name: string) {
 export function fixtureZip(name: string): Uint8Array {
   return new Uint8Array(readFileSync(join(FIX, `${name}.pkt.zip`)))
 }
+
+/** A bundle written by PhosKinTime itself (tests/fixtures/upstream-1.1/SOURCE.md). With
+ *  UPSTREAM_FIXTURES=1 (the upstream-contract workflow) the freshly generated one is used. */
+export const UPSTREAM_ZIP = resolve(__dirname, process.env.UPSTREAM_FIXTURES ? '../fixtures/upstream/network.pkt.zip' : '../fixtures/upstream-1.1/network.pkt.zip')
+export const upstreamZip = () => new Uint8Array(readFileSync(UPSTREAM_ZIP))

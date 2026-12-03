@@ -3,7 +3,7 @@
  *
  *   npm run sync-contracts -- <phoskintime checkout dir> [git ref]
  *
- * Reads (never writes) the checkout. For each common/bundle/schema/manifest-<X.Y>.schema.json at
+ * Reads (never writes) the checkout. For each phoskintime/common/bundle/schema/manifest-<X.Y>.schema.json at
  * the ref, it copies the schema to contracts/phoskintime/<X.Y>/manifest.schema.json, copies
  * contracts/phoskintime/<X.Y>/tables.json when PhosKinTime has one, and writes SOURCE.md with the
  * commit. It FAILS when a vendored major has no adapter in
@@ -22,11 +22,11 @@ if (!dir) {
 const git = (...a: string[]) => execFileSync('git', ['-C', dir, ...a], { encoding: 'utf8' })
 const commit = git('rev-parse', ref).trim()
 const files = git('ls-tree', '-r', '--name-only', commit).split('\n')
-const schemas = files.filter((f) => /^common\/bundle\/schema\/manifest-\d+\.\d+\.schema\.json$/.test(f))
+const schemas = files.filter((f) => /^phoskintime\/common\/bundle\/schema\/manifest-\d+\.\d+\.schema\.json$/.test(f))
 const engineSpec = files.find((f) => /(^|\/)pktengine\/.*openapi\.(ya?ml|json)$/.test(f))
 
 if (!schemas.length) {
-  console.log(`upstream bundle schema not available at ${commit.slice(0, 7)} (${ref}); keeping contracts/phoskintime/1.0-draft (DRAFT).`)
+  console.log(`upstream bundle schema not available at ${commit.slice(0, 7)} (${ref}); nothing vendored.`)
 }
 
 const adapterSrc = readFileSync('src/lib/contracts/adapters/index.ts', 'utf8') + readFileSync('src/lib/contracts/adapters/v1.ts', 'utf8')

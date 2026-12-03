@@ -13,6 +13,7 @@
   "related_identifiers": [
     { "relation": "isSupplementTo", "identifier": "https://github.com/BioVisForge/phoskintime-vis", "resource_type": "software", "scheme": "url" },
     { "relation": "references", "identifier": "https://github.com/bibymaths/phoskintime", "resource_type": "software", "scheme": "url" },
+    { "relation": "references", "identifier": "10.5281/zenodo.15334702", "resource_type": "software", "scheme": "doi" },
     { "relation": "isDocumentedBy", "identifier": "https://biovisforge.github.io/phoskintime-vis/", "resource_type": "publication-softwaredocumentation", "scheme": "url" }
   ]
 }

@@ -5,9 +5,18 @@ a `manifest.json` and the tables and arrays of one model run. The manifest recor
 the run (PhosKinTime version and commit, configuration hash) and the sha256 of every file. See
 [Bundle schema](../reference/bundle-schema.md).
 
-!!! note
-    PhosKinTime does not export bundles yet (`phoskintime bundle` does not exist at the time of
-    writing). Until it does, use the synthetic examples (`npm run fixtures`).
+## Where bundles come from
+
+From PhosKinTime 0.7.0, every `phoskintime run` writes `<run folder>/<name>.pkt.zip`. For a finished
+run folder:
+
+```bash
+phoskintime bundle create <run folder> --zip
+phoskintime bundle verify <bundle.pkt.zip>
+```
+
+Inputs up to 50 MB are copied into the bundle: do not share a bundle made from data that must stay
+private. Experiment bundles (`.pke.zip`) cannot be opened yet.
 
 ## Ways to open
 
@@ -23,7 +32,8 @@ to close it.
 | Check | Outcome |
 |---|---|
 | `manifest.json` present and valid for its schema version | otherwise the bundle is refused with a message |
-| Schema major version | 1.0 loads; 1.x loads with a notice; 2.0 and newer are refused |
+| Schema version | 1.0 and 1.1 load; a newer 1.x is checked as 1.1 and loads with a notice; 2.0 and newer are refused |
+| protwise bundles | legacy: checked against a draft written by this project, and marked **DRAFT** |
 | sha256 of every listed file | badge **verified**, or **mismatch** with the file names |
 | Tables and columns each panel needs | panels that lack data say **Not available** and why |
 

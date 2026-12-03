@@ -3,6 +3,35 @@
 All notable changes to PhosKinTime-Vis are documented here. The project follows
 [Semantic Versioning](https://semver.org/) and [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [Unreleased]
+
+For PhosKinTime 0.7.0 (bundle contract 1.1), vendored from `581021b`.
+
+### Added
+
+- **contracts:** PhosKinTime's published contracts 1.0 and 1.1; `bundle_schema` 1.0 and 1.1 are validated against them, newer minors as 1.1 with a notice
+- **panels:** Identifiability panel: labels as written, data-only intervals with unbounded and not-assessed sides told apart, data-only optimum against fitted value, prior-set values; only `estimate (two-sided)` counts as an estimate
+- **panels:** Profile likelihood shows the threshold, interval limits, near-converged and unconverged refits, six parameters at a time
+- **ui:** Estimates tile on the overview; PhosKinTime DOI and fitted SBML model in the inspector; kinase activity `rhs_pchip`
+- **compare:** Identifiability labels of both runs in the CSV and a note on the parameter changes
+- **fixtures:** `network-v11` spec fixture and a bundle written by PhosKinTime (`tests/fixtures/upstream-1.1/`)
+
+### Changed
+
+- **contracts:** The 1.0 draft is frozen and used only for legacy protwise bundles
+- **panels:** Steady state shows levels when a bundle stores a single time point
+
+### Fixed
+
+- **contracts:** `sync-contracts` reads the schemas in PhosKinTime's `phoskintime/` package
+- **ui:** The second plot of a two-column row no longer spills out of its card; the inspector starts closed on narrow windows
+- **export:** A panel with nothing to draw says why instead of timing out after 90 s; "export all" skips it and lists it in `not-exported.txt`
+- **ci:** The upstream contract check generates, verifies and tests PhosKinTime's own bundles
+
+### Documentation
+
+- What upstream adopted of our proposals (it does not add `resim/`), problems found, and a proposal for experiment bundles and the browser engine
+
 ## [0.3.0] - 2026-12-01
 
 ### Added

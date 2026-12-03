@@ -2,15 +2,18 @@ import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { applyContract, ContractError } from '../../src/lib/contracts/index'
-import { FIX, haveFixtures } from './helpers'
+import { FIX, haveFixtures, upstreamZip } from './helpers'
+import { LoadedBundle } from '../../src/lib/model/bundle'
+import { BundleZipSource } from '../../src/lib/sources/zip'
 
 const load = (n: string) => JSON.parse(readFileSync(join(FIX, `${n}.pkt/manifest.json`), 'utf8'))
 
 describe.skipIf(!haveFixtures)('contracts and adapters', () => {
-  it('adapts a valid 1.0 manifest into the internal model', () => {
+  it('validates a 1.0 network bundle against the published contract', () => {
     const r = applyContract(load('network'))
-    expect(r.contract).toBe('1.0-draft')
-    expect(r.draft).toBe(true)
+    expect(r.contract).toBe('1.0')
+    expect(r.draft).toBe(false)
+    expect(r.notices).toEqual([])
     expect(r.meta.workflows).toEqual(['networkmodel'])
     expect(r.meta.parameters.length).toBe(200)
     expect(r.meta.knownIssuesOpen?.map((k) => k.id)).toContain('N17')
@@ -26,13 +29,34 @@ describe.skipIf(!haveFixtures)('contracts and adapters', () => {
       expect((e as Error).message).toMatch(/Unsupported bundle schema 2\.0.*supports major version\(s\) 1/)
     }
   })
-  it('accepts a newer minor with a notice', () => {
+  it('validates a 1.1 bundle against the published 1.1 contract and keeps the producer DOI', () => {
+    const r = applyContract(load('network-v11'))
+    expect(r.contract).toBe('1.1')
+    expect(r.draft).toBe(false)
+    expect(r.notices).toEqual([])
+    expect(r.meta.doi).toBe('10.5281/zenodo.15334702')
+  })
+  it('keeps the frozen draft for legacy protwise bundles only, and says so', () => {
+    const r = applyContract(load('small-protwise'))
+    expect(r.contract).toBe('1.0-draft')
+    expect(r.draft).toBe(true)
+    expect(r.notices.join(' ')).toMatch(/protwise.*draft.*never published/)
+  })
+  it('does not fall back to the draft for protwise claiming 1.1', () => {
     const m = load('small-protwise')
+    m.bundle_schema = '1.1'
+    expect(() => applyContract(m)).toThrow(/does not match bundle schema 1\.1/)
+  })
+  it('checks a newer minor against the newest contract, with a notice', () => {
+    const m = load('network-v11')
     m.bundle_schema = '1.7'
-    expect(applyContract(m).notices.join(' ')).toMatch(/newer than this viewer knows/)
+    const r = applyContract(m)
+    expect(r.contract).toBe('1.1')
+    expect(r.meta.schemaVersion).toBe('1.7')
+    expect(r.notices.join(' ')).toMatch(/newer than this viewer knows \(1\.1\)/)
   })
   it('rejects invalid manifests with details', () => {
-    const m = load('small-protwise')
+    const m = load('network')
     delete m.producer
     m.files[0].sha256 = 'nothex'
     try {
@@ -54,5 +78,19 @@ describe.skipIf(!haveFixtures)('contracts and adapters', () => {
   it('rejects a missing or malformed bundle_schema', () => {
     expect(() => applyContract({})).toThrow(/bundle_schema/)
     expect(() => applyContract({ bundle_schema: 'one' })).toThrow(/bundle_schema/)
+  })
+})
+
+describe('a bundle written by PhosKinTime', () => {
+  it('opens against the published contract, verifies, and every table decodes', async () => {
+    const b = await LoadedBundle.open(new BundleZipSource('network.pkt.zip', upstreamZip()))
+    expect(b.contract).toBe('1.1')
+    expect(b.draft).toBe(false)
+    expect(b.notices).toEqual([])
+    expect((await b.verify()).filter((c) => !c.ok)).toEqual([])
+    expect(b.unlisted).toEqual([])
+    for (const f of b.meta.files) if (f.kind === 'table') expect((await b.table(f.table!)).rows, f.table).toBe(f.rows)
+    for (const f of b.meta.files) if (f.kind === 'array') await b.array(f.array!.name)
+    expect(b.missingReason('perturbations')).toMatch(/experiment bundles/)
   })
 })
