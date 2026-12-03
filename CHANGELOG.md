@@ -3,7 +3,7 @@
 All notable changes to PhosKinTime-Vis are documented here. The project follows
 [Semantic Versioning](https://semver.org/) and [Conventional Commits](https://www.conventionalcommits.org/).
 
-## [Unreleased]
+## [0.4.0] - 2026-12-03
 
 For PhosKinTime 0.7.0 (bundle contract 1.1), vendored from `581021b`.
 
