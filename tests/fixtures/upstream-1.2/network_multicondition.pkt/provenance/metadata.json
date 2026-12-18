@@ -1,0 +1,51 @@
+{
+  "workflow": "networkmodel.runner",
+  "timestamp": "2026-01-01T00:00:00Z",
+  "package_version": null,
+  "git_commit": "ae0f4d81e970bc4557d762b372d227f68883cd7e",
+  "code": {
+    "git_commit": "ae0f4d81e970bc4557d762b372d227f68883cd7e",
+    "git_dirty": false,
+    "code_fingerprint": "d6e72c03fd9060b5f3d3581a67d4893d2e303d95b4cbd25e99592e3c7f1da4b0"
+  },
+  "effective_settings": {
+    "model": "distributive",
+    "model_code": 0,
+    "baseline_times": {
+      "rna": 4.0,
+      "protein": 0.0,
+      "phospho": 0.0
+    },
+    "options": {
+      "observable_reference": "baseline_time"
+    }
+  },
+  "inputs": [
+    {
+      "path": "inputs/synthetic_ms.csv",
+      "resolved_path": "/tmp/tmpr7bfup5v/network_multicondition/inputs/synthetic_ms.csv",
+      "sha256": "12c8d9d62e866fbd2315f620edd967726ac57d87d19651aa126ea67f1dc97681",
+      "size_bytes": 33
+    }
+  ],
+  "conditions": [
+    {
+      "id": "ctrl",
+      "stimulus": "none",
+      "description": "unstimulated control"
+    },
+    {
+      "id": "egf",
+      "stimulus": "EGF",
+      "dose": 10.0,
+      "description": "EGF 10 ng/ml"
+    },
+    {
+      "id": "egf_inh",
+      "stimulus": "EGF",
+      "perturbation": "inhibit:K1@0.8",
+      "dose": 10.0,
+      "description": "EGF with K1 inhibited to 20 %"
+    }
+  ]
+}

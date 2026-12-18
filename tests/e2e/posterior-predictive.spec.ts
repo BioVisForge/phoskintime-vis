@@ -18,7 +18,7 @@ async function panel(page: Page) {
 test('without predictive samples the panel is not available and says why', async ({ page }) => {
   const errors = watchErrors(page)
   await page.goto(APP)
-  await page.setInputFiles('[data-testid=open-zip]', resolve('tests/fixtures/upstream-0.7.1-dev/example.pkt.zip'))
+  await page.setInputFiles('[data-testid=open-zip]', resolve('tests/fixtures/upstream-1.2/example.pkt.zip'))
   await waitVerified(page)
   const p = await panel(page)
   await expect(p).toHaveAttribute('data-available', 'false', { timeout: 30_000 })

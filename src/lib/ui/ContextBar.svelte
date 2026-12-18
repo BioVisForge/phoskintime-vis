@@ -12,6 +12,8 @@
   const matches = $derived(query ? proteins.filter((p) => p.toLowerCase().includes(query.toLowerCase())).slice(0, 50) : proteins.slice(0, 50))
   const current = $derived(app.ctx.protein && proteins.includes(app.ctx.protein) ? app.ctx.protein : (proteins[0] ?? ''))
   const psites = $derived(sites[current] ?? [])
+  const conditions = $derived(app.active?.meta.conditions ?? [])
+  const conditionNow = $derived(conditions.some((c) => c.id === app.ctx.condition) ? app.ctx.condition : (conditions[0]?.id ?? ''))
   function choose(p: string) {
     app.setCtx('protein', p)
     query = ''
@@ -46,6 +48,9 @@
     <span class="current" data-testid="ctx-current">{current}</span>
   </div>
   <label>Psite <select value={app.ctx.psite ?? ''} onchange={(e) => app.setCtx('psite', e.currentTarget.value || null)} data-testid="ctx-psite"><option value="">(any)</option>{#each psites as s}<option value={s}>{s}</option>{/each}</select></label>
+  {#if conditions.length > 1}
+    <label title="Every panel shows one condition; the per-gene time series draws them all, one labelled series each.">Condition <select value={conditionNow} onchange={(e) => app.setCtx('condition', e.currentTarget.value)} data-testid="ctx-condition">{#each conditions as c}<option value={c.id}>{c.id}{c.description ? ` (${c.description})` : ''}</option>{/each}</select></label>
+  {/if}
   <label>Layer <select value={app.ctx.layer ?? ''} onchange={(e) => app.setCtx('layer', e.currentTarget.value || null)} data-testid="ctx-layer"><option value="">(any)</option>{#each layers as l}<option value={l}>{l}</option>{/each}</select></label>
 </div>
 

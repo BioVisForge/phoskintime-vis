@@ -51,6 +51,29 @@ export function where(t: Table, pred: (i: number) => boolean): Int32Array {
   return Int32Array.from(out)
 }
 
+/** A new table of the rows `idx` (in that order); nulls stay nulls. */
+export function selectRows(t: Table, idx: ArrayLike<number>, name = t.name): Table {
+  const columns: Table['columns'] = {}
+  for (const [k, c] of Object.entries(t.columns)) {
+    let values: Column['values']
+    if (c.values instanceof Float64Array) {
+      const v = new Float64Array(idx.length)
+      for (let j = 0; j < idx.length; j++) v[j] = c.values[idx[j]]
+      values = v
+    } else {
+      const src = c.values as unknown[]
+      values = Array.from({ length: idx.length }, (_, j) => src[idx[j]]) as Column['values']
+    }
+    let valid: Uint8Array | undefined
+    if (c.valid) {
+      valid = new Uint8Array(idx.length)
+      for (let j = 0; j < idx.length; j++) valid[j] = c.valid[idx[j]]
+    }
+    columns[k] = { ...c, values, ...(valid ? { valid } : {}) }
+  }
+  return { name, path: t.path, rows: idx.length, columns }
+}
+
 export function unique<T>(xs: Iterable<T>): T[] {
   return [...new Set(xs)]
 }

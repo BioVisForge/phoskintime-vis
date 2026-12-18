@@ -5,17 +5,23 @@
   import type { PanelProps } from '../types'
   import type { Table } from '../../model/types'
   import { trajRows } from '../common'
+  import { withoutUnobserved } from '../../derive/roles'
   import Loading from '../Loading.svelte'
 
   let { bundle, report }: PanelProps = $props()
   const ps = usePanelState(untrack(() => bundle))
   let t = $state.raw<Table | null>(null)
+  let dropped = $state.raw<string[]>([])
   let layer = $state(ps.get('layer', ''))
   $effect(() => ps.set('layer', layer))
   let max = $state(ps.get('max', 60))
   $effect(() => ps.set('max', max))
   $effect(() => {
-    bundle.table('trajectories').then((x) => (t = x))
+    bundle.table('trajectories').then((x) => {
+      const k = withoutUnobserved(x)
+      dropped = k.dropped
+      t = k.table
+    })
   })
   const all = $derived(t ? trajRows(t, { best: true }) : [])
   const layers = $derived([...new Set(all.map((r) => r.layer))])
@@ -31,7 +37,7 @@
   const lim = $derived(Math.max(1e-9, ...cells.map((c) => Math.abs(c.log2fc))))
   $effect(() => {
     report.rows = cells
-    report.notes = ['log2 of the predicted fold change on the stored time × state grid. Each cell is one stored value: interpolate = "none" and no blur, so nothing between grid points is invented. Columns are time-point indices, so spacing is not proportional to time.']
+    report.notes = ['log2 of the predicted fold change on the stored time × state grid. Each cell is one stored value: interpolate = "none" and no blur, so nothing between grid points is invented. Columns are time-point indices, so spacing is not proportional to time.', ...(dropped.length ? [`Not shown, no data in this condition (they would set the colour scale): ${dropped.join(', ')}.`] : [])]
   })
 </script>
 

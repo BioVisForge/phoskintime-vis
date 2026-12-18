@@ -1,5 +1,5 @@
 import type { NpyArray, Table } from '../model/types'
-import { num, str } from '../transforms/table'
+import { has, num, str } from '../transforms/table'
 import { networkGof, protwiseGofOffsets, type GofStats } from '../transforms/gof'
 import { klRow, klByGene, type KlRow } from '../transforms/kl'
 import { envelopes } from '../transforms/envelope'
@@ -27,7 +27,11 @@ export interface GofPoint {
   resid: number
 }
 
-/** Observed/predicted pairs of the best fit; pairs with a null side are not points (gaps). */
+/**
+ * Observed/predicted pairs of the best fit; pairs with a null side are not points (gaps). Since schema 1.2 only
+ * rows with role "observed" count: a prescribed series is a model input, not a fit, and stays out of every
+ * fit metric (as it does in PhosKinTime's metrics table).
+ */
 function gofPoints_(t: Table): GofPoint[] {
   const idx = bestRows(t)
   const L = str(t, 'layer')
@@ -37,9 +41,11 @@ function gofPoints_(t: Table): GofPoint[] {
   const T = num(t, 'time')
   const O = num(t, 'value_obs')
   const E = num(t, 'value_pred')
+  const R = has(t, 'role') ? str(t, 'role') : null
   const out: GofPoint[] = []
   for (const i of idx) {
     if (!Number.isFinite(O[i]) || !Number.isFinite(E[i])) continue
+    if (R && R[i] !== 'observed') continue
     out.push({ layer: L[i]!, protein: P[i]!, psite: S[i], state: ST[i]!, time: T[i], obs: O[i], pred: E[i], resid: E[i] - O[i] })
   }
   return out

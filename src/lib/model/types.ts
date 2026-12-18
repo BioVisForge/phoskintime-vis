@@ -77,7 +77,9 @@ export interface BundleMeta {
   bundleId: string
   createdUtc: string
   phoskintimeVersion: string
-  gitCommit: string
+  /** null since 1.2 when the code did not run from a PhosKinTime checkout (see codeFingerprint) */
+  gitCommit: string | null
+  codeFingerprint: string | null
   gitBranch: string | null
   repository: string | null
   /** PhosKinTime's DOI as the producer recorded it. */
@@ -100,6 +102,24 @@ export interface BundleMeta {
   /** null when the manifest has no known_issues_open field (different from "none open"). */
   knownIssuesOpen: KnownIssue[] | null
   knownIssuesSource: { path: string | null; commit: string | null } | null
+  /** Since 1.2: the run config's [provenance] table, as written (never interpreted, never fetched). */
+  provenance: Record<string, unknown> | null
+  /** Since 1.2: paths in the provenance copies were rewritten relative to the project folder. */
+  portablePaths: boolean
+  /** Since 1.2: "strict" | "lenient"; null = legacy (no strictness recorded). */
+  inputStrictness: string | null
+  /** Since 1.2: the initial state policy and the starting phosphorylated fraction. */
+  initialState: { policy: string | null; maxPhoFrac: number | null } | null
+  /** Since 1.2: the experimental conditions in table order; empty = one implicit condition. */
+  conditions: ConditionMeta[]
+}
+
+export interface ConditionMeta {
+  id: string
+  stimulus: string | null
+  perturbation: string | null
+  dose: number | null
+  description: string | null
 }
 
 export type VerifyState = 'verified' | 'unverified'

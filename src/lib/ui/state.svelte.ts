@@ -40,7 +40,11 @@ function parseHash(h: string): Route {
   return { section: m[1] as SectionId, panel: m[2] ?? null, params: Object.fromEntries(new URLSearchParams(m[3] ?? '')) }
 }
 
-export function hashFor(section: SectionId, panel: string | null, ctx: Partial<Record<'protein' | 'psite' | 'layer', string | null>>): string {
+/** Global context keys, in the URL hash. condition: the experimental condition panels show (schema 1.2). */
+export const CTX_KEYS = ['protein', 'psite', 'layer', 'condition'] as const
+export type CtxKey = (typeof CTX_KEYS)[number]
+
+export function hashFor(section: SectionId, panel: string | null, ctx: Partial<Record<CtxKey, string | null>>): string {
   const q = new URLSearchParams()
   for (const [k, v] of Object.entries(ctx)) if (v) q.set(k, v)
   const qs = q.toString()
@@ -61,7 +65,7 @@ class AppState {
 
   route = $state<Route>({ section: 'overview', panel: null, params: {} })
   /** Global context: drives every dependent panel. */
-  ctx = $state<{ protein: string | null; psite: string | null; layer: string | null }>({ protein: null, psite: null, layer: null })
+  ctx = $state<Record<CtxKey, string | null>>({ protein: null, psite: null, layer: null, condition: null })
   /** Workflow filter (tags), empty = all. */
   workflowFilter = $state<string[]>([])
   theme = $state<'light' | 'dark'>('light')
@@ -96,7 +100,7 @@ class AppState {
   readHash() {
     const r = parseHash(location.hash)
     this.route = r
-    for (const k of ['protein', 'psite', 'layer'] as const) if (r.params[k] !== undefined) this.ctx[k] = r.params[k] || null
+    for (const k of CTX_KEYS) if (r.params[k] !== undefined) this.ctx[k] = r.params[k] || null
   }
 
   go(section: SectionId, panel: string | null = null) {
@@ -105,7 +109,7 @@ class AppState {
     else this.readHash()
   }
 
-  setCtx(k: 'protein' | 'psite' | 'layer', v: string | null) {
+  setCtx(k: CtxKey, v: string | null) {
     this.ctx[k] = v
     if (k === 'protein') this.ctx.psite = null
     const h = hashFor(this.route.section, this.route.panel, this.ctx)

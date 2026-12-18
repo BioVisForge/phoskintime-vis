@@ -3,8 +3,12 @@ import { parseNpy } from '../io/npy'
 import { decodeTable } from '../workers/client'
 import type { DataSource } from '../sources/types'
 import { enqueueRender } from '../ui/renderQueue'
+import { selectRows, str, where } from '../transforms/table'
 import { inspectBundle, type Inspection } from './check'
 import type { BundleMeta, FileCheck, FileEntry, NpyArray, Problem, Table, VerifyState } from './types'
+
+/** Tables a multi-condition bundle splits by its `condition` column. */
+const SPLIT_BY_CONDITION = new Set(['trajectories', 'trajectories_dense'])
 
 /** The bundle fails its checks: refused unless the caller opens it unverified. */
 export class BundleRefused extends Error {
@@ -23,6 +27,11 @@ export class LoadedBundle {
   readonly warnings: string[]
   /** Files present in the source but not listed in the manifest. */
   readonly unlisted: string[]
+  /**
+   * The condition the condition-split tables are read for (schema 1.2, a run with a conditions table): every
+   * panel sees one condition, never several mixed on one line. null when the bundle has no conditions.
+   */
+  private selected: string | null = null
 
   constructor(
     readonly source: DataSource,
@@ -38,6 +47,23 @@ export class LoadedBundle {
     this.problems = inspection.problems
     this.warnings = inspection.warnings
     this.verifyState = inspection.problems.length ? 'unverified' : 'verified'
+    this.selected = meta.conditions[0]?.id ?? null
+  }
+
+  /** Condition ids in table order (empty: one implicit condition). */
+  get conditionIds(): string[] {
+    return this.meta.conditions.map((c) => c.id)
+  }
+
+  /** The condition panels see: the one asked for when the bundle has it, otherwise the first. */
+  get condition(): string | null {
+    return this.selected
+  }
+
+  setCondition(id: string | null): string | null {
+    const ids = this.conditionIds
+    this.selected = ids.length ? (id && ids.includes(id) ? id : ids[0]) : null
+    return this.selected
   }
 
   /** Check and open. Problems throw BundleRefused unless `unverified`; manifest and version errors always refuse. */
@@ -99,7 +125,34 @@ export class LoadedBundle {
     if (this.tableEntry(name)) this.tableRaw(name).catch(() => {})
   }
 
+  /**
+   * A table as panels see it: trajectories and trajectories_dense of a multi-condition bundle hold the rows of
+   * the selected condition only (tableAll gives every row).
+   */
   private tableRaw(name: string): Promise<Table> {
+    const cond = SPLIT_BY_CONDITION.has(name) ? this.selected : null
+    if (cond === null) return this.tableAll_(name)
+    const key = `${name}\u0000${cond}`
+    let p = this.tables.get(key)
+    if (!p) {
+      p = this.tableAll_(name).then((t) => {
+        if (!('condition' in t.columns)) return t
+        const c = str(t, 'condition')
+        return selectRows(t, where(t, (i) => c[i] === cond))
+      })
+      this.tables.set(key, p)
+    }
+    return p
+  }
+
+  /** Every row of a table, whatever condition is selected (cached). */
+  tableAll(name: string): Promise<Table> {
+    const p = this.tableAll_(name)
+    if (typeof window === 'undefined') return p
+    return p.then((t) => new Promise<Table>((res) => enqueueRender(() => res(t))))
+  }
+
+  private tableAll_(name: string): Promise<Table> {
     let p = this.tables.get(name)
     if (!p) {
       const e = this.tableEntry(name)

@@ -2,7 +2,7 @@
   import { Plot, RuleY, Dot, Text, getExportMode } from '../../plot'
   import type { PanelProps } from '../types'
   import type { Table } from '../../model/types'
-  import { num, str } from '../../transforms/table'
+  import { has, num, str } from '../../transforms/table'
   import { hasLabels, parameterIdentifiability, summarise, type ParameterIdentifiability } from '../../derive/identifiability'
   import { fmt, groupLabel, paramLabel } from '../common'
   import Loading from '../Loading.svelte'
@@ -32,8 +32,10 @@
   const gap = $derived.by(() => {
     if (!metrics) return null
     const M = str(metrics, 'metric'), V = num(metrics, 'value')
+    // run-level values: rows without a condition (schema 1.2 adds per-condition sets)
+    const C = has(metrics, 'condition') ? str(metrics, 'condition') : null
     const get = (name: string) => {
-      const i = M.indexOf(name)
+      const i = M.findIndex((m, j) => m === name && (!C || C[j] === null))
       return i >= 0 && Number.isFinite(V[i]) ? V[i] : null
     }
     const fit = get('data_objective_at_fit'), best = get('data_only_optimum'), thr = get('profile_threshold')

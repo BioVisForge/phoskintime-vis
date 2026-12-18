@@ -1,0 +1,17 @@
+parameter,group,value,lower,upper,status,label,identifiability,is_estimate,value_fit,value_data_only,profile_lower,profile_upper,fit_inside_interval
+A_i[G001],A_i,0.02,0.0001,10.0,fitted,estimate (two-sided),profile,True,0.02,0.021,0.006666666666666667,0.06,True
+B_i[G001],B_i,0.01,0.0001,10.0,fitted,upper limit only,profile,False,0.01,0.0105,,0.03,True
+C_i[G001],C_i,0.15,0.0001,10.0,fitted,not identifiable (flat),profile,False,0.15,0.1575,,,True
+D_i[G001],D_i,0.05,0.0001,10.0,fitted,estimate (two-sided),profile,True,0.05,0.052500000000000005,0.016666666666666666,0.15000000000000002,True
+E_i[G001],E_i,0.3,0.0001,10.0,fitted,upper limit only,profile,False,0.3,0.315,,0.8999999999999999,True
+Dp_i[G001_S_10],Dp_i,0.04,0.0001,10.0,fitted,not identifiable (flat),profile,False,0.04,0.042,,,True
+Dp_i[G001_Y_20],Dp_i,0.04,0.0001,10.0,fitted,estimate (two-sided),profile,True,0.04,0.042,0.013333333333333334,0.12,True
+A_i[G002],A_i,0.02,0.0001,10.0,fitted,upper limit only,profile,False,0.02,0.021,,0.06,True
+B_i[G002],B_i,0.01,0.0001,10.0,fitted,not identifiable (flat),profile,False,0.01,0.0105,,,True
+C_i[G002],C_i,0.15,0.0001,10.0,fitted,estimate (two-sided),profile,True,0.15,0.1575,0.049999999999999996,0.44999999999999996,True
+D_i[G002],D_i,0.05,0.0001,10.0,fitted,upper limit only,profile,False,0.05,0.052500000000000005,,0.15000000000000002,True
+E_i[G002],E_i,0.3,0.0001,10.0,fitted,not identifiable (flat),profile,False,0.3,0.315,,,True
+Dp_i[G002_T_5],Dp_i,0.04,0.0001,10.0,fitted,estimate (two-sided),profile,True,0.04,0.042,0.013333333333333334,0.12,True
+c_k[K01],c_k,0.1,0.0001,10.0,fitted,upper limit only,profile,False,0.1,0.10500000000000001,,0.30000000000000004,True
+c_k[K02],c_k,0.15000000000000002,0.0001,10.0,fitted,not identifiable (flat),profile,False,0.15000000000000002,0.15750000000000003,,,True
+tf_scale,tf_scale,1.0,0.0001,10.0,fitted,estimate (two-sided),profile,True,1.0,1.05,0.3333333333333333,3.0,True

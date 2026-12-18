@@ -1,0 +1,1 @@
+synthetic fixture: phoskintime.common.bundle.synthetic.write_synthetic_run
