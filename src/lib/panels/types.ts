@@ -24,6 +24,11 @@ export interface PanelReport {
   rows: Record<string, unknown>[]
   /** Notes shown under the panel (e.g. "only the interpolated export is available"). */
   notes: string[]
+  /**
+   * Set by a panel once it has read its data and found nothing it can draw, with the reason. The
+   * manifest check (availability.ts) sees tables and columns only, not values such as sample_id.
+   */
+  unavailable?: string | null
 }
 
 export interface PanelProps {

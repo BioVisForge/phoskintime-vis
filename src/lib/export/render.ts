@@ -52,7 +52,7 @@ export async function renderOffscreen(t: ExportTarget, settings: ExportSettings,
   host.style.cssText = 'position:fixed;left:-30000px;top:0;pointer-events:none;'
   document.body.appendChild(host)
   const collector = new FigureCollector()
-  const report: PanelReport = { rows: [], notes: [] }
+  const report: PanelReport = { rows: [], notes: [], unavailable: null }
   const app = mount(ExportHost, { target: host, props: { component: t.component, props: { ...t.props, report }, settings, collector, panelId: t.panelId ?? t.id } })
   const destroy = () => {
     unmount(app)
@@ -64,6 +64,8 @@ export async function renderOffscreen(t: ExportTarget, settings: ExportSettings,
     let emptySince = 0
     for (;;) {
       await frame()
+      // the panel read its data and said it has nothing to draw
+      if (report.unavailable) throw new NothingToDraw(`${t.title} has nothing to draw: ${report.unavailable}`)
       const fig = (t.selector ? host.querySelector<HTMLElement>(t.selector) : host.querySelector<HTMLElement>('[data-export-root]')) ?? null
       const loading = host.querySelector('.loading, [data-loading]')
       const marks = fig?.querySelectorAll('svg path, svg circle, svg rect, svg image, canvas').length ?? 0

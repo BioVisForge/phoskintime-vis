@@ -66,3 +66,10 @@ export async function renderSectionPanels(page: Page) {
   }
   return out
 }
+
+/** Cards available when the section opens, each pinned by its id: a panel may turn itself
+ *  unavailable once it has read its data, so a live `[data-available=true]` list can shrink. */
+export async function availableCards(page: Page) {
+  const ids = await page.locator('[data-panel][data-available=true]').evaluateAll((els) => els.map((e) => e.getAttribute('data-panel')!))
+  return ids.map((id) => page.locator(`[data-panel="${id}"]`))
+}

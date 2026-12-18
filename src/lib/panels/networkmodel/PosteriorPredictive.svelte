@@ -13,12 +13,17 @@
   let { bundle, report }: PanelProps = $props()
   const ps = usePanelState(untrack(() => bundle))
   let t = $state.raw<Table | null>(null)
+  const hasSamples = (x: Table) => str(x, 'sample_id').some((s) => s !== 'best')
   const protein = $derived(pick(app.ctx.protein, t ? proteins(t) : []))
   let st = $state(ps.get('st', ''))
   $effect(() => ps.set('st', st))
   $effect(() => {
     bundle.table('trajectories').then((x) => {
       t = x
+      if (!hasSamples(x)) {
+        const why = bundle.missingReason('posterior_draws')
+        report.unavailable = `No posterior-predictive samples (sample_id other than “best”) in trajectories.parquet.${why ? ` Manifest: “${why}”` : ''}`
+      }
     })
   })
   const rows = $derived(t ? trajRows(t, { protein }) : [])
@@ -40,20 +45,16 @@
   })
 </script>
 
-{#if !t}<Loading />{:else}
-  {#if !t || !str(t, 'sample_id').some((s) => s !== 'best')}
-    <p>No posterior-predictive samples (sample_id ≠ “best”) in this bundle.</p>
-  {:else}
-    <label>State <select value={S} onchange={(e) => (st = e.currentTarget.value)}>{#each states as s}<option value={s}>{s}</option>{/each}</select></label>
-    <Plot zoom="main" height={280} grid x={{ type: 'symlog', ticks: TIME_TICKS, label: 'Time (min), symlog' }} y={{ label: 'FC' }}>
-      <AreaY data={env} x="time" y1="q01" y2="q99" fill="#c6dbef" fillOpacity={0.6} />
-      <AreaY data={env} x="time" y1="q05" y2="q95" fill="#9ecae1" fillOpacity={0.7} />
-      <DifferenceY data={diff} x="time" y1="fit" y2="median" positiveFill="#d6604d" negativeFill="#4393c3" fillOpacity={0.5} />
-      <Line data={diff} x="time" y="median" stroke="#08519c" strokeDasharray="5 3" />
-      <Line data={diff} x="time" y="fit" stroke="var(--pkv-ink)" strokeWidth={1.6} />
-      <Dot data={best.filter((r) => r.obs !== null)} x="time" y="obs" fill="#e6550d" r={3} />
-    </Plot>
-    <p class="legend">black: fitted (best) · dashed blue: predictive median · bands: 5–95 % and 1–99 % · orange points: observations</p>
-  {/if}
+{#if !t}<Loading />{:else if !hasSamples(t)}<p>{report.unavailable}</p>{:else}
+  <label>State <select value={S} onchange={(e) => (st = e.currentTarget.value)}>{#each states as s}<option value={s}>{s}</option>{/each}</select></label>
+  <Plot zoom="main" height={280} grid x={{ type: 'symlog', ticks: TIME_TICKS, label: 'Time (min), symlog' }} y={{ label: 'FC' }}>
+    <AreaY data={env} x="time" y1="q01" y2="q99" fill="#c6dbef" fillOpacity={0.6} />
+    <AreaY data={env} x="time" y1="q05" y2="q95" fill="#9ecae1" fillOpacity={0.7} />
+    <DifferenceY data={diff} x="time" y1="fit" y2="median" positiveFill="#d6604d" negativeFill="#4393c3" fillOpacity={0.5} />
+    <Line data={diff} x="time" y="median" stroke="#08519c" strokeDasharray="5 3" />
+    <Line data={diff} x="time" y="fit" stroke="var(--pkv-ink)" strokeWidth={1.6} />
+    <Dot data={best.filter((r) => r.obs !== null)} x="time" y="obs" fill="#e6550d" r={3} />
+  </Plot>
+  <p class="legend">black: fitted (best) · dashed blue: predictive median · bands: 5–95 % and 1–99 % · orange points: observations</p>
 {/if}
 <style>.legend { font-size: 0.75rem; color: var(--pkv-ink-2); margin: 0; }</style>
