@@ -26,8 +26,14 @@
   const multi = $derived(bundle.conditionIds.length > 1)
   const label = (r: TrajRow) => ({ ...r, panel: layerLabel(bundle, r.layer), series: r.psite ?? r.layer, cond: r.condition ?? '', z: `${r.state}\u0000${r.condition ?? ''}` })
   const points = $derived(t ? trajRows(t, { protein, best: true }).map(label) : [])
-  // the model line: the dense table when the bundle has it, else the stored observation grid
-  const lines = $derived(dense ? trajRows(dense, { protein, best: true }).map(label) : points)
+  // the model line: the dense table when the bundle has it, else the stored observation grid. A state the dense
+  // table leaves out (a prescribed input: its rows are the data it follows) keeps its stored rows.
+  const lines = $derived.by(() => {
+    if (!dense) return points
+    const d = trajRows(dense, { protein, best: true }).map(label)
+    const inDense = new Set(d.map((r) => r.z))
+    return [...d, ...points.filter((r) => !inDense.has(r.z))]
+  })
   const shown = (r: { role: string }) => showUnobserved || r.role !== 'unobserved'
   const observedLines = $derived(lines.filter((r) => r.role === 'observed'))
   const prescribedLines = $derived(lines.filter((r) => r.role === 'prescribed'))

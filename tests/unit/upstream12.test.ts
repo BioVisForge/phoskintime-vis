@@ -76,6 +76,8 @@ describe('bundles of schema 1.2 written by PhosKinTime', () => {
     const t = await (await open('example')).table('trajectories')
     const rows = trajRows(t, { best: true })
     expect(new Set(rows.filter((r) => r.role === 'prescribed').map((r) => r.state))).toEqual(new Set(['T1_R']))
+    // the data the input follows is value_obs on its own rows (PhosKinTime f8afa34)
+    expect(rows.filter((r) => r.state === 'T1_R' && r.obs !== null).length).toBe(9)
   })
 
   it('splits trajectories by condition: one condition at a time, never pooled', async () => {

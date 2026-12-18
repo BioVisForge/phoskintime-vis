@@ -2,11 +2,11 @@
   "workflow": "networkmodel.runner",
   "timestamp": "2026-01-01T00:00:00Z",
   "package_version": null,
-  "git_commit": "ae0f4d81e970bc4557d762b372d227f68883cd7e",
+  "git_commit": "f8afa348ba57a3d200698c5b854a64303a66a6b1",
   "code": {
-    "git_commit": "ae0f4d81e970bc4557d762b372d227f68883cd7e",
+    "git_commit": "f8afa348ba57a3d200698c5b854a64303a66a6b1",
     "git_dirty": false,
-    "code_fingerprint": "d6e72c03fd9060b5f3d3581a67d4893d2e303d95b4cbd25e99592e3c7f1da4b0"
+    "code_fingerprint": "4fb0f64f9cf59b51edeacd598d2bdbeee69bf202ac1bab277b42eee9c01585fd"
   },
   "effective_settings": {
     "model": "distributive",
@@ -23,7 +23,7 @@
   "inputs": [
     {
       "path": "inputs/synthetic_ms.csv",
-      "resolved_path": "/tmp/tmpr7bfup5v/network_multicondition/inputs/synthetic_ms.csv",
+      "resolved_path": "/tmp/tmpstpdlf30/network_multicondition/inputs/synthetic_ms.csv",
       "sha256": "12c8d9d62e866fbd2315f620edd967726ac57d87d19651aa126ea67f1dc97681",
       "size_bytes": 33
     }
