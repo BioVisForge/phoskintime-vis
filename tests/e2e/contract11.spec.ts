@@ -96,8 +96,13 @@ test('a bundle written by PhosKinTime renders every available panel without erro
   const panels = await renderAllPanels(page)
   const ok = panels.filter((x) => x.available).map((x) => x.id)
   for (const id of ['nm-gof', 'nm-timeseries', 'nm-kinase', 'nm-identifiability', 'nm-profile', 'nm-multistart', 'nm-sensitivity', 'nm-steady', 'nm-matrices']) expect(ok).toContain(id)
-  // the synthetic run has no posterior and only two proteins: these two say so instead of drawing
-  expect(panels.filter((x) => x.available && x.marks === 0).map((x) => x.id)).toEqual(['nm-param-corr', 'nm-post-predictive'])
+  // the synthetic run has no posterior and only two proteins: parameter correlations says so instead of drawing;
+  // posterior predictive turns itself unavailable once it has read the trajectories (no predictive samples)
+  expect(panels.filter((x) => x.available && x.marks === 0 && x.id !== 'nm-post-predictive').map((x) => x.id)).toEqual(['nm-param-corr'])
+  await goSection(page, 'uncertainty')
+  const pp = page.locator('[data-panel="nm-post-predictive"]')
+  await pp.scrollIntoViewIfNeeded()
+  await expect(pp).toHaveAttribute('data-available', 'false', { timeout: 30_000 })
   await goSection(page, 'parameters')
   await expect(await panel(page, 'nm-param-corr')).toContainText('No posterior draws in this bundle')
   await expect(await panel(page, 'nm-param-dist')).toContainText('6 of 16 best-fit values are estimates')
