@@ -20,7 +20,8 @@ if (!dir) {
   process.exit(2)
 }
 const git = (...a: string[]) => execFileSync('git', ['-C', dir, ...a], { encoding: 'utf8' })
-const commit = git('rev-parse', ref).trim()
+// `^{commit}`: an annotated tag names its tag object; SOURCE.md must name the commit.
+const commit = git('rev-parse', `${ref}^{commit}`).trim()
 const files = git('ls-tree', '-r', '--name-only', commit).split('\n')
 const schemas = files.filter((f) => /^phoskintime\/common\/bundle\/schema\/manifest-\d+\.\d+\.schema\.json$/.test(f))
 const engineSpec = files.find((f) => /(^|\/)pktengine\/.*openapi\.(ya?ml|json)$/.test(f))
