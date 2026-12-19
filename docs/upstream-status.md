@@ -1,5 +1,19 @@
 # Upstream status: where PhosKinTime is today
 
+## PhosKinTime 0.7.1 (read 2026-12-19)
+
+Tag `v0.7.1`, commit `d2d8ba4` (merge of PR #102 into main). Bundle contract **1.2** published; 1.0 and
+1.1 unchanged. Vendored in `contracts/phoskintime/1.2/` (byte-identical). Fixtures written at the tag:
+`tests/fixtures/upstream-1.2/`.
+
+| 1.2 | Here |
+|---|---|
+| `trajectories.role` (observed, prescribed, unobserved) | prescribed rows dashed and left out of R² and every fit metric; unobserved states hidden or grey |
+| `trajectories_dense` | the model line; points from `trajectories` |
+| `trajectories.condition`, manifest `conditions` | one series per condition, labelled, never pooled; condition picker and `condition=` in the URL |
+| `metrics.condition` | only run-level rows (condition null) are read |
+| manifest `provenance`, `input_strictness`, `initial_state`, `portable_paths`; `producer.git_commit` may be null | shown in the inspector as text; no link is fetched; `code <fingerprint>` when there is no commit |
+
 ## PhosKinTime 0.7.0 (read 2026-12-03)
 
 Read from the local checkout `phoskintime-arch`, branch `final/v0.7.0-arch`, commit `581021b`. Not

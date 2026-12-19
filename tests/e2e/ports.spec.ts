@@ -3,7 +3,7 @@ import { test, expect, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { unzipSync, strFromU8 } from 'fflate'
-import { APP, openZip, openFolder, waitVerified, watchErrors, goSection, PANEL_SECTIONS } from './helpers'
+import { APP, openZip, openFolder, waitVerified, watchErrors, goSection, PANEL_SECTIONS, availableCards } from './helpers'
 
 test.setTimeout(240_000)
 const UPSTREAM = resolve(process.env.UPSTREAM_FIXTURES ? 'tests/fixtures/upstream/network.pkt.zip' : 'tests/fixtures/upstream-1.1/network.pkt.zip')
@@ -121,7 +121,7 @@ for (const fixture of ['network', 'network-v11', 'small-protwise']) {
     let dotted = 0
     for (const sec of PANEL_SECTIONS) {
       await goSection(page, sec)
-      for (const card of await page.locator('[data-panel][data-available=true]').all()) {
+      for (const card of await availableCards(page)) {
         await card.scrollIntoViewIfNeeded()
         await expect(card).toHaveAttribute('data-rendered', 'true', { timeout: 30_000 })
         await expect(card.locator('.loading')).toHaveCount(0, { timeout: 30_000 })

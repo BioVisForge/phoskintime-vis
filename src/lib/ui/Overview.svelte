@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { untrack } from 'svelte'
+  import { commitLabel } from '../model/commit'
   import type { LoadedBundle } from '../model/bundle'
   import { app, SECTIONS } from './state.svelte'
   import RunProvenance from './RunProvenance.svelte'
@@ -10,6 +12,7 @@
   import { hasLabels, parameterIdentifiability, summarise, type ParameterIdentifiability } from '../derive/identifiability'
 
   let { bundle }: { bundle: LoadedBundle } = $props()
+  untrack(() => bundle.setCondition(app.ctx.condition))
   let t = $state.raw<Table | null>(null)
   $effect(() => {
     if (bundle.hasTable('trajectories')) bundle.table('trajectories').then((x) => (t = x))
@@ -33,7 +36,7 @@
     <div><dt>Bundle</dt><dd>{bundle.label}</dd></div>
     <div><dt>Workflow</dt><dd>{m.workflows.join(', ')}</dd></div>
     <div><dt>Model</dt><dd>{m.modelId}{m.modelVariant ? ` (${m.modelVariant})` : ''}</dd></div>
-    <div><dt>Produced by</dt><dd>PhosKinTime {m.phoskintimeVersion} at <code>{m.gitCommit.slice(0, 7)}</code></dd></div>
+    <div><dt>Produced by</dt><dd>PhosKinTime {m.phoskintimeVersion} at <code>{commitLabel(m, true)}</code></dd></div>
   </dl>
   <div class="tiles">
     <div class="tile" data-testid="tile-verify">

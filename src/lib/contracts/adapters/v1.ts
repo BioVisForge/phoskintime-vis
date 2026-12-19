@@ -4,10 +4,12 @@ import type { VersionAdapter } from './types'
 const s = (v: unknown): string | null => (typeof v === 'string' ? v : null)
 
 /** PhosKinTime's published contracts, by minor. */
-const PUBLISHED = ['1.0', '1.1']
+const PUBLISHED = ['1.0', '1.1', '1.2']
 
 /**
- * bundle_schema 1.x. 1.1 adds table columns and provenance files; the manifest maps the same way.
+ * bundle_schema 1.x. 1.1 adds table columns and provenance files; the manifest maps the same way. 1.2 adds
+ * optional manifest fields (provenance, portable_paths, input_strictness, initial_state, conditions; a null
+ * producer.git_commit) and the trajectory columns condition and role, and the trajectories_dense table.
  * protwise never had a published contract (PhosKinTime removed it in 0.7.0, whose contracts allow
  * networkmodel only), so the frozen phoskintime-vis draft is kept for 1.0 protwise bundles alone.
  */
@@ -38,7 +40,8 @@ export const adapterV1: VersionAdapter = {
       bundleId: m.bundle_id,
       createdUtc: m.created_utc,
       phoskintimeVersion: m.producer.phoskintime_version,
-      gitCommit: m.producer.git_commit,
+      gitCommit: s(m.producer.git_commit),
+      codeFingerprint: s(m.producer.code_fingerprint),
       gitBranch: s(m.producer.git_branch),
       repository: s(m.producer.repository),
       doi: s(m.producer.doi),
@@ -77,6 +80,21 @@ export const adapterV1: VersionAdapter = {
           )
         : null,
       knownIssuesSource: m.known_issues_source ? { path: s(m.known_issues_source.path), commit: s(m.known_issues_source.commit) } : null,
+      provenance: m.provenance && typeof m.provenance === 'object' && !Array.isArray(m.provenance) ? m.provenance : null,
+      portablePaths: m.portable_paths === true,
+      inputStrictness: s(m.input_strictness),
+      initialState: m.initial_state && typeof m.initial_state === 'object'
+        ? { policy: s(m.initial_state.policy), maxPhoFrac: typeof m.initial_state.max_pho_frac === 'number' ? m.initial_state.max_pho_frac : null }
+        : null,
+      conditions: Array.isArray(m.conditions)
+        ? m.conditions.filter((c: any) => c && typeof c.id === 'string').map((c: any) => ({
+            id: c.id,
+            stimulus: s(c.stimulus),
+            perturbation: s(c.perturbation),
+            dose: typeof c.dose === 'number' ? c.dose : null,
+            description: s(c.description),
+          }))
+        : [],
     }
   },
 }

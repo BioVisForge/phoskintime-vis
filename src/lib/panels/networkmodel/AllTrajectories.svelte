@@ -9,13 +9,20 @@
   import Loading from '../Loading.svelte'
   import FastLines from '../shared/FastLines.svelte'
   import { rawSeries } from '../../derive/raw'
+  import { withoutUnobserved } from '../../derive/roles'
 
   let { bundle, report }: PanelProps = $props()
   let t = $state.raw<Table | null>(null)
   const protein = $derived(pick(app.ctx.protein, t ? proteins(t) : []))
+  let dropped = $state.raw<string[]>([])
+  let fromDense = $state(false)
   $effect(() => {
-    bundle.table('trajectories').then((x) => {
-      t = x
+    // the dense grid when the bundle has it; states without data are left out (they would set the scale)
+    fromDense = bundle.hasTable('trajectories_dense')
+    bundle.table(fromDense ? 'trajectories_dense' : 'trajectories').then((x) => {
+      const k = withoutUnobserved(x)
+      dropped = k.dropped
+      t = k.table
     })
   })
   // every (state, sample) series, as flat arrays for speed
@@ -47,7 +54,12 @@
   })
   $effect(() => {
     report.rows = bands as unknown as Record<string, unknown>[]
-    report.notes = [`${nSeries.toLocaleString()} predicted series (states × samples). Default: 1–99 % and 5–95 % bands with the median, per layer and exact time point. Turn on “raw lines (canvas)” in the top bar to draw every series on canvas (P6); the selected gene is drawn last, in red.`]
+    report.notes = [
+      `${nSeries.toLocaleString()} predicted series (states × samples). Default: 1–99 % and 5–95 % bands with the median, per layer and exact time point. Turn on “raw lines (canvas)” in the top bar to draw every series on canvas (P6); the selected gene is drawn last, in red.`,
+      ...(fromDense ? ['Predictions from trajectories_dense (a dense time grid).'] : []),
+      ...(bundle.condition ? [`Condition ${bundle.condition}.`] : []),
+      ...(dropped.length ? [`Not drawn, no data in this condition (the model is not constrained there): ${dropped.join(', ')}.`] : []),
+    ]
   })
 </script>
 

@@ -1,6 +1,6 @@
 import type { LoadedBundle } from '../model/bundle'
 import type { Table } from '../model/types'
-import { num, str } from '../transforms/table'
+import { has, num, str } from '../transforms/table'
 import { bestRows } from '../derive/trajectories'
 import { timed } from '../perf/spans'
 
@@ -40,16 +40,21 @@ export type TrajRow = {
   time: number
   obs: number | null
   pred: number | null
+  /** schema 1.2: observed | prescribed (a model input) | unobserved (no data in its condition); older: observed */
+  role: string
+  /** schema 1.2: the experimental condition; null = one implicit condition */
+  condition: string | null
 }
 
 function trajRows_(t: Table, opts: { protein?: string; best?: boolean } = {}): TrajRow[] {
   const L = str(t, 'layer'), P = str(t, 'protein'), S = str(t, 'psite'), ST = str(t, 'state'), SID = str(t, 'sample_id')
-  const T = num(t, 'time'), O = num(t, 'value_obs'), E = num(t, 'value_pred')
+  const T = num(t, 'time'), O = has(t, 'value_obs') ? num(t, 'value_obs') : new Float64Array(t.rows).fill(NaN), E = num(t, 'value_pred')
   const idx = opts.best ? bestRows(t) : Int32Array.from({ length: t.rows }, (_, i) => i)
+  const R = has(t, 'role') ? str(t, 'role') : null, C = has(t, 'condition') ? str(t, 'condition') : null
   const out: TrajRow[] = []
   for (const i of idx) {
     if (opts.protein && P[i] !== opts.protein) continue
-    out.push({ layer: L[i]!, protein: P[i]!, psite: S[i], state: ST[i]!, sample: SID[i]!, time: T[i], obs: Number.isFinite(O[i]) ? O[i] : null, pred: Number.isFinite(E[i]) ? E[i] : null })
+    out.push({ layer: L[i]!, protein: P[i]!, psite: S[i], state: ST[i]!, sample: SID[i]!, time: T[i], obs: Number.isFinite(O[i]) ? O[i] : null, pred: Number.isFinite(E[i]) ? E[i] : null, role: R?.[i] ?? 'observed', condition: C?.[i] ?? null })
   }
   return out
 }

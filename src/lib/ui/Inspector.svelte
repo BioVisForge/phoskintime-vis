@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { commitLabel } from '../model/commit'
+  import { provenanceRows } from '../model/provenance'
   import { app } from './state.svelte'
   import { PANELS } from '../panels/registry'
 
@@ -7,6 +9,7 @@
   const vstate = $derived(b?.verifyState ?? '')
   const panel = $derived(PANELS.find((p) => p.id === app.focusPanel) ?? null)
   let openIssue = $state<string | null>(null)
+  const source = $derived(provenanceRows(m?.provenance ?? null))
   const issueUrl = (commit: string) => `https://github.com/bibymaths/phoskintime/blob/${commit}/KNOWN_ISSUES.md`
 </script>
 
@@ -20,16 +23,27 @@
       <dl>
         <dt>bundle_id</dt><dd><code data-testid="bundle-id">{m.bundleId}</code></dd>
         <dt>PhosKinTime</dt><dd>{m.phoskintimeVersion}</dd>
-        <dt>commit</dt><dd><code title={m.gitCommit}>{m.gitCommit.slice(0, 10)}</code>{m.gitBranch ? ` (${m.gitBranch})` : ''}</dd>
+        <dt>commit</dt><dd><code title={commitLabel(m)}>{m.gitCommit ? m.gitCommit.slice(0, 10) : commitLabel(m, true)}</code>{m.gitBranch ? ` (${m.gitBranch})` : ''}</dd>
         <dt>workflow</dt><dd>{m.workflows.join(', ')}</dd>
         <dt>model</dt><dd>{m.modelId}{m.modelVariant ? ` / ${m.modelVariant}` : ''}</dd>
         <dt>config</dt><dd><code title={m.configSha256}>{m.configSha256.slice(0, 12)}</code></dd>
         <dt>schema</dt><dd>{m.schemaVersion}{b.draft ? ' (DRAFT contract)' : b.contract !== m.schemaVersion ? ` (checked as ${b.contract})` : ''}</dd>
         {#if m.doi}<dt>DOI</dt><dd><a href={`https://doi.org/${m.doi}`} target="_blank" rel="noreferrer">{m.doi}</a></dd>{/if}
         {#if m.files.some((f) => f.path === 'provenance/model/model.xml')}<dt>fitted model</dt><dd><code>provenance/model/model.xml</code> (SBML)</dd>{/if}
+        {#if m.inputStrictness}<dt>input checks</dt><dd data-testid="input-strictness">{m.inputStrictness}</dd>{/if}
+        {#if m.initialState}<dt>initial state</dt><dd>{m.initialState.policy ?? 'n/a'}{m.initialState.maxPhoFrac !== null ? `, max phospho fraction ${m.initialState.maxPhoFrac}` : ''}</dd>{/if}
+        {#if m.conditions.length}<dt>conditions</dt><dd data-testid="conditions">{m.conditions.map((c) => c.id).join(', ')}</dd>{/if}
+        {#if m.portablePaths}<dt>paths</dt><dd>portable (relative to the project folder)</dd>{/if}
       </dl>
       {#if b.problems.length}<ul class="mismatch" data-testid="mismatch-list">{#each b.problems.slice(0, 20) as p}<li>{p.message}</li>{/each}</ul>{/if}
     </section>
+    {#if source.length}
+      <section data-testid="source-provenance">
+        <h2>Source data</h2>
+        <p class="dim">As the run's config recorded it ([provenance]); shown as text, nothing is fetched.</p>
+        <dl>{#each source as r}<dt title={r.key}>{r.label}</dt><dd data-key={r.key}>{r.value}</dd>{/each}</dl>
+      </section>
+    {/if}
     <section>
       <h2>Known issues</h2>
       {#if m.knownIssuesOpen && m.knownIssuesOpen.length}

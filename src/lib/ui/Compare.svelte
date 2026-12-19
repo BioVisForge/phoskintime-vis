@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from 'svelte'
   import { Plot, Line, Dot, DifferenceY, BarX, RuleX, RegressionY, BoxY, Raster, CustomMark } from '../plot'
   import { app } from './state.svelte'
   import { compareRuns, type Comparison } from '../derive/compare'
@@ -10,6 +11,8 @@
   import { setPanelId } from './panelState'
   // zoomed views of the comparison plots are keyed by section id under this panel id (export current view)
   setPanelId('compare')
+  // a multi-condition bundle is compared on the selected condition (the first by default), never pooled
+  untrack(() => { for (const b of app.bundles) b.setCondition(app.ctx.condition) })
 
   let cmp = $state.raw<Comparison | null>(null)
   let error = $state<string | null>(null)

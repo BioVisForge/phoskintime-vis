@@ -103,14 +103,15 @@ a worker (`src/lib/workers`).
 
 | Schema | Status |
 |---|---|
+| 1.2 | PhosKinTime's published contract (0.7.1), vendored in `contracts/phoskintime/1.2/`; adds trajectory roles, conditions, the dense model line and source-data provenance |
 | 1.1 | PhosKinTime's published contract (0.7.0), vendored in `contracts/phoskintime/1.1/`; adds identifiability |
 | 1.0 | PhosKinTime's published contract, `contracts/phoskintime/1.0/` |
 | 1.0 with workflow `protwise` | legacy: the frozen draft written here (`contracts/phoskintime/1.0-draft/`); PhosKinTime never published a protwise contract |
-| 1.x (x > 1) | checked as 1.1 and loaded with a notice; unknown fields are ignored |
+| 1.x (x > 2) | checked as 1.2 and loaded with a notice; unknown fields are ignored |
 | ≥ 2.0 | refused with a clear message |
 
-The contracts were vendored from PhosKinTime commit `581021b` (`docs/upstream-status.md`) and are
-identical to those of its v0.7.0 release. Experiment bundles (`.pke.zip`) and the in-browser
+The contracts were vendored from PhosKinTime's v0.7.1 tag, commit `d2d8ba4` (`docs/upstream-status.md`),
+and are byte-identical to it; 1.0 and 1.1 are unchanged since v0.7.0. Experiment bundles (`.pke.zip`) and the in-browser
 engine are not supported yet: [proposal](docs/design/EXPERIMENTS_AND_BROWSER_ENGINE.md).
 
 **Identifiability (1.1).** Each parameter shows its label as the bundle writes it, the data-only

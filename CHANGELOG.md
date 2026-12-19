@@ -3,6 +3,28 @@
 All notable changes to PhosKinTime-Vis are documented here. The project follows
 [Semantic Versioning](https://semver.org/) and [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [0.5.0] - 2026-12-19
+
+For PhosKinTime 0.7.1 (bundle contract 1.2), vendored from the v0.7.1 tag, commit `d2d8ba4`.
+
+### Added
+
+- **contracts:** PhosKinTime's published contract 1.2 (byte-identical to the v0.7.1 tag); 1.0 and 1.1 unchanged. Newer 1.x are checked as 1.2 with a notice
+- **panels:** Trajectory roles: prescribed rows (model inputs) are dashed, their data drawn as diamonds, and left out of R² and every fit metric; states with no data in their condition are not drawn, or drawn grey on request
+- **panels:** The model line comes from `trajectories_dense` when the bundle has it; points come from `trajectories`
+- **ui:** Conditions: one series per condition, labelled, never pooled; a condition picker and `condition=` in the URL; exported titles name the condition
+- **ui:** Inspector: source-data provenance (study, DOI, licence, attribution) as text with no link fetched; input checks, initial state, conditions and portable paths; `code <fingerprint>` when a bundle has no git commit
+- **fixtures:** Bundles written by PhosKinTime at the v0.7.1 tag (`tests/fixtures/upstream-1.2/`; synthetic)
+
+### Fixed
+
+- **panels:** Posterior predictive bands is not available without posterior-predictive samples, and says why, instead of drawing nothing; "export all" lists it in `not-exported.txt`
+- **contracts:** `sync-contracts` records the commit of an annotated tag, not the tag object
+
+### Tests
+
+- **contracts:** Unknown manifest keys, unknown tables and extra columns are ignored, never refused; 1.0 and 1.1 bundles open as before
+
 ## [0.4.0] - 2026-12-03
 
 For PhosKinTime 0.7.0 (bundle contract 1.1), vendored from `581021b`.

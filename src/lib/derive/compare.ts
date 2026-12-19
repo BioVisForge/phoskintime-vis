@@ -1,5 +1,6 @@
 import type { LoadedBundle } from '../model/bundle'
-import { num, str } from '../transforms/table'
+import { commitLabel } from '../model/commit'
+import { has, num, str } from '../transforms/table'
 import { alignParameters, alignTrajectories, compareMetrics, issueDiff, type NamedValue, type TrajPoint } from '../transforms/compare'
 import { bestRows, gofByLayer, gofPoints } from './trajectories'
 import { parameterIdentifiability } from './identifiability'
@@ -53,7 +54,9 @@ export async function compareRuns(a: LoadedBundle, b: LoadedBundle) {
       const P = str(t, 'protein')
       const M = str(t, 'metric')
       const V = num(t, 'value')
-      return Array.from({ length: t.rows }, (_, i) => ({ layer: L[i], protein: P[i], metric: M[i]!, value: V[i] }))
+      // pooled and run-level rows only: a multi-condition run adds one set per condition (schema 1.2)
+      const C = has(t, 'condition') ? str(t, 'condition') : null
+      return Array.from({ length: t.rows }, (_, i) => ({ layer: L[i], protein: P[i], metric: M[i]!, value: V[i] })).filter((_, i) => !C || C[i] === null)
     }
     metrics = compareMetrics(await read(a), await read(b))
   }
@@ -66,10 +69,10 @@ export async function compareRuns(a: LoadedBundle, b: LoadedBundle) {
     metrics,
     issues: issueDiff(ids(a), ids(b)),
     provenance: {
-      a: { label: a.label, bundleId: a.meta.bundleId, commit: a.meta.gitCommit, config: a.meta.configSha256, version: a.meta.phoskintimeVersion, verify: a.verifyState },
-      b: { label: b.label, bundleId: b.meta.bundleId, commit: b.meta.gitCommit, config: b.meta.configSha256, version: b.meta.phoskintimeVersion, verify: b.verifyState },
+      a: { label: a.label, bundleId: a.meta.bundleId, commit: commitLabel(a.meta), config: a.meta.configSha256, version: a.meta.phoskintimeVersion, verify: a.verifyState },
+      b: { label: b.label, bundleId: b.meta.bundleId, commit: commitLabel(b.meta), config: b.meta.configSha256, version: b.meta.phoskintimeVersion, verify: b.verifyState },
       sameConfig: a.meta.configSha256 === b.meta.configSha256,
-      sameCommit: a.meta.gitCommit === b.meta.gitCommit,
+      sameCommit: commitLabel(a.meta) === commitLabel(b.meta),
     },
   }
 }

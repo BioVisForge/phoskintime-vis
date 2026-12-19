@@ -2,7 +2,7 @@
 import { test, expect, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { unzipSync, strFromU8 } from 'fflate'
-import { APP, openZip, waitVerified, goSection, PANEL_SECTIONS } from './helpers'
+import { APP, openZip, waitVerified, goSection, PANEL_SECTIONS, availableCards } from './helpers'
 
 test.setTimeout(240_000)
 
@@ -39,7 +39,7 @@ for (const width of [1440, 1000]) {
       const found: string[] = []
       for (const sec of ['overview', ...PANEL_SECTIONS]) {
         await goSection(page, sec)
-        for (const card of await page.locator('[data-panel][data-available=true]').all()) {
+        for (const card of await availableCards(page)) {
           await card.scrollIntoViewIfNeeded()
           await expect(card).toHaveAttribute('data-rendered', 'true', { timeout: 30_000 })
           await expect(card.locator('.loading')).toHaveCount(0, { timeout: 30_000 })
@@ -85,4 +85,6 @@ test('exporting a panel with nothing to draw says why; export all skips it and l
   expect(Object.keys(files).some((n) => n.startsWith('nm-identifiability_'))).toBe(true)
   expect(Object.keys(files).some((n) => n.startsWith('nm-param-corr_'))).toBe(false)
   expect(strFromU8(files['not-exported.txt'])).toContain('Parameter correlations has nothing to draw')
+  // a panel that finds no data to draw once it has read it (no predictive samples) is skipped too
+  expect(strFromU8(files['not-exported.txt'])).toContain('Posterior predictive bands has nothing to draw: No posterior-predictive samples')
 })

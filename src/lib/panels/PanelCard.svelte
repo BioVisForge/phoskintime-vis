@@ -12,8 +12,10 @@
   let { def, bundle }: { def: PanelDef; bundle: LoadedBundle } = $props()
   // svelte-ignore state_referenced_locally
   setPanelId(def.id)
-  const avail = $derived(availability(def, bundle))
-  let report: PanelReport = $state({ rows: [], notes: [] })
+  const manifestAvail = $derived(availability(def, bundle))
+  let report: PanelReport = $state({ rows: [], notes: [], unavailable: null })
+  // the panel itself may find, once its data is read, that it has nothing to draw
+  const avail = $derived(manifestAvail.ok && report.unavailable ? { ok: false, reason: report.unavailable } : manifestAvail)
   let showData = $state(false)
   let showAbout = $state(false)
   let menuOpen = $state(false)

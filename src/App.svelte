@@ -80,9 +80,9 @@
       {#if showCompare}
         <Compare />
       {:else if app.route.section === 'overview'}
-        <Overview bundle={app.active} />
+        {#key app.ctx.condition}<Overview bundle={app.active} />{/key}
       {:else}
-        {#key app.active.meta.bundleId}<SectionView bundle={app.active} />{/key}
+        {#key `${app.active.meta.bundleId}\u0000${app.ctx.condition}`}<SectionView bundle={app.active} />{/key}
       {/if}
     {/if}
   </main>

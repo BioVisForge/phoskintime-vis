@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { tick } from 'svelte'
+  import { tick, untrack } from 'svelte'
   import type { LoadedBundle } from '../model/bundle'
   import { app, SECTIONS } from './state.svelte'
   import { PANELS } from '../panels/registry'
@@ -7,6 +7,8 @@
   import { openExport } from '../export/actions'
 
   let { bundle }: { bundle: LoadedBundle } = $props()
+  // remounted (App.svelte) when the condition changes: panels read the tables of this one condition
+  untrack(() => bundle.setCondition(app.ctx.condition))
   const section = $derived(SECTIONS.find((s) => s.id === app.route.section)!)
   const panels = $derived(
     PANELS.filter((p) => p.topic === app.route.section && (p.workflow === 'any' || bundle.meta.workflows.includes(p.workflow)) && (!app.workflowFilter.length || p.workflow === 'any' || app.workflowFilter.includes(p.workflow)) && (!app.route.params.only || p.id === app.route.params.only)),

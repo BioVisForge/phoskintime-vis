@@ -51,9 +51,9 @@ describe.skipIf(!haveFixtures)('contracts and adapters', () => {
     const m = load('network-v11')
     m.bundle_schema = '1.7'
     const r = applyContract(m)
-    expect(r.contract).toBe('1.1')
+    expect(r.contract).toBe('1.2')
     expect(r.meta.schemaVersion).toBe('1.7')
-    expect(r.notices.join(' ')).toMatch(/newer than this viewer knows \(1\.1\)/)
+    expect(r.notices.join(' ')).toMatch(/newer than this viewer knows \(1\.2\)/)
   })
   it('rejects invalid manifests with details', () => {
     const m = load('network')
