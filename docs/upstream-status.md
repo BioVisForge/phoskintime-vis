@@ -1,5 +1,22 @@
 # Upstream status: where PhosKinTime is today
 
+## PhosKinTime 0.7.2 (read 2026-12-22)
+
+Tag `v0.7.2`, commit `52ee315` (merge of PR #106 into main); its Python files are identical to the
+PyPI wheel. Bundle schemas **1.3 to 1.7** published; 1.0 to 1.2 unchanged. Vendored in
+`contracts/phoskintime/1.3/` to `1.7/` (byte-identical). Fixtures: `tests/fixtures/upstream-1.7/`
+(study bundles written by the released 0.7.2; 1.3–1.6 bundles from PhosKinTime's own tests).
+
+| Schema | Field | Here |
+|---|---|---|
+| 1.3 | `fitted`, `observations`, `value_provenance`, table `parameter_provenance` | "values given, not fitted" badge; fit panels not available, with the reason; value counts and a placeholder warning |
+| 1.3 | `model_inputs`, `model.conservation_laws`, `model.steady_state_method`, file kind `petab` | inspector, Model section |
+| 1.4 | `forms`, table `forms`, `state_patterns`, `trajectories.state_pattern` | inspector; state series drawn as "State <pattern>"; other panels use the marginal rows |
+| 1.5 | `kinase_activity.condition`, `steady_state.condition` | one condition at a time, never pooled; exported titles name it |
+| 1.6 | `initial_state.policy` `per_layer` | inspector |
+| 1.7 | `study`, `network_storage` `reference`, `network_reference.json` | study header; edge inputs (`copied: false`, warning `input_by_reference`) shown as referenced by sha256 with the rebuild command, never as missing; licences from the network's `manifest.json` |
+| 1.7 | `removed_parameters`, `latent_tfs` | "Removed (no effect)" lines, not counted as fitted; "unobserved (latent)" with knots and targets |
+
 ## PhosKinTime 0.7.1 (read 2026-12-19)
 
 Tag `v0.7.1`, commit `d2d8ba4` (merge of PR #102 into main). Bundle contract **1.2** published; 1.0 and

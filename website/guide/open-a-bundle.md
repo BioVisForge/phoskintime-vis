@@ -32,7 +32,7 @@ to close it.
 | Check | Outcome |
 |---|---|
 | `manifest.json` present and valid for its schema version | otherwise the bundle is refused with a message |
-| Schema version | 1.0, 1.1 and 1.2 load; a newer 1.x is checked as 1.2 and loads with a notice; 2.0 and newer are refused |
+| Schema version | 1.0 to 1.7 load; a newer 1.x is checked as 1.7 and loads with a notice; 2.0 and newer are refused |
 | protwise bundles | legacy: checked against a draft written by this project, and marked **DRAFT** |
 | sha256 and size of every listed file | otherwise **refused**, naming the files |
 | every table's columns, dtypes and nulls; every contract table present or declared missing; parameter and state order | otherwise **refused** |

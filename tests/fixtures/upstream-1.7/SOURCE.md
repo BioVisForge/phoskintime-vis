@@ -26,12 +26,15 @@ None has a State series (`state_pattern` not null) yet: the unit test gives two 
 (a small fit on invented curves). The unit test puts it into a 1.7 manifest. A full run of the example with
 `--data-drive-fallback latent` did not finish within 50 minutes (2 starts), so there is no latent-TF bundle yet.
 
-## Study bundles (`study_reference`, `study_copy`, `study_conditions`), develop `f3e59ba`
+## Study bundles (`study_reference`, `study_copy`, `study_conditions`, `study_latent`): released v0.7.2, `52ee315`
 
-Written by PhosKinTime's study runner on its tests' synthetic study (`tests/study_synthetic.py` `write_study`), with
-phoskintime-vis's script (kept outside both repositories; it calls `write_study` and `phoskintime.study.run`):
-`study_reference` with `[study] network_storage = "reference"` (CONFLICT 4 resolved at `27885e1`: the network's edge
-files are referenced by sha256, never copied), `study_copy` with the network copied, `study_conditions` with conditions
-`ctrl` and `inh`. `study_latent` (develop `4f69e21`, after PhosKinTime fixed `KeyError: 'knot'` in its insights): the TF T10001's own
-mrna and protein rows removed, `data_drive_fallback = "latent"`, `fit_evaluations_per_parameter = 3000` (1 start, no
-profiles: identifiability "not assessed", no bands).
+Written by PhosKinTime v0.7.2 (tag `v0.7.2`, commit `52ee315197f73121a67df38d63e50d3d33889af3`, clean tree; its
+Python files are identical to the PyPI wheel `phoskintime==0.7.2`) with its study runner on its tests' synthetic
+study (`tests/study_synthetic.py` `write_study`: invented curves). The phoskintime-vis script that makes them is kept
+outside both repositories; it calls `write_study` and `phoskintime.study.run`:
+- `study_reference`: `[study] network_storage = "reference"`. The network's edge files are referenced by sha256, never
+  copied (CONFLICT 4, resolved at `27885e1`).
+- `study_copy`: the network copied (the default).
+- `study_conditions`: conditions `ctrl` and `inh`.
+- `study_latent`: the TF T10001's own mrna and protein rows removed, `data_drive_fallback = "latent"`,
+  `fit_evaluations_per_parameter = 3000`. 1 start and no profiles: identifiability "not assessed", no bands.
