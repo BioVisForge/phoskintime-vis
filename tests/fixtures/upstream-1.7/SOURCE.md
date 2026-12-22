@@ -20,3 +20,8 @@ runs that fit:
 | `study_removed.pkt.zip` | 1.7 | `test_study.py::test_no_effect_parameters_are_removed_and_recorded` | `study` (no network), `removed_parameters` |
 
 None has a State series (`state_pattern` not null) yet: the unit test gives two rows a pattern in memory.
+
+`latent_tfs.json` is the manifest record `latent_tfs` written by PhosKinTime's
+`test_latent_tf.py::test_a_run_with_latent_tfs_is_bundled_as_1_7_and_its_record_matches_the_schema` at `b36e72a`
+(a small fit on invented curves). The unit test puts it into a 1.7 manifest. A full run of the example with
+`--data-drive-fallback latent` did not finish within 50 minutes (2 starts), so there is no latent-TF bundle yet.

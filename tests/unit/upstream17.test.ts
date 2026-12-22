@@ -146,3 +146,19 @@ describe('bundles of schema 1.3–1.7 written by PhosKinTime 0.7.2', () => {
     expect(b.meta.forms).toBeNull()
   })
 })
+
+describe('1.7 latent TFs (record of PhosKinTime tests/test_latent_tf.py at b36e72a)', () => {
+  it('a manifest with latent_tfs is valid 1.7, and each TF is labelled "unobserved (latent)"', async () => {
+    const { applyContract } = await import('../../src/lib/contracts/index')
+    const { unzipSync } = await import('fflate')
+    const { latentLabel } = await import('../../src/lib/model/study')
+    const z = unzipSync(new Uint8Array(readFileSync(`${DIR}/study_removed.pkt.zip`)))
+    const m = JSON.parse(new TextDecoder().decode(z['run.pkt/manifest.json']))
+    m.latent_tfs = JSON.parse(readFileSync(`${DIR}/latent_tfs.json`, 'utf8'))
+    const r = applyContract(m)
+    expect(r.contract).toBe('1.7')
+    expect(r.meta.latentTfs).toEqual({ label: 'unobserved (latent)', sharedAcrossConditions: false, tfs: [{ tf: 'T', targets: ['A'], knots: 3 }] })
+    expect(latentLabel(r.meta, 'T')).toBe('unobserved (latent)')
+    expect(latentLabel(r.meta, 'A')).toBeNull()
+  })
+})
