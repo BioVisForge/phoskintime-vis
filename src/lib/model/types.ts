@@ -91,7 +91,7 @@ export interface BundleMeta {
   parameterOrderSha256: string
   stateOrderSha256: string
   /** `path`: the copy in the bundle, when the producer copied the input */
-  inputs: { name: string; sha256: string; bytes: number | null; path: string | null }[]
+  inputs: { name: string; sha256: string; bytes: number | null; path: string | null; copied: boolean | null }[]
   files: FileEntry[]
   layers: LayerMeta[]
   parameters: ParameterMeta[]

@@ -25,3 +25,12 @@ None has a State series (`state_pattern` not null) yet: the unit test gives two 
 `test_latent_tf.py::test_a_run_with_latent_tfs_is_bundled_as_1_7_and_its_record_matches_the_schema` at `b36e72a`
 (a small fit on invented curves). The unit test puts it into a 1.7 manifest. A full run of the example with
 `--data-drive-fallback latent` did not finish within 50 minutes (2 starts), so there is no latent-TF bundle yet.
+
+## Study bundles (`study_reference`, `study_copy`, `study_conditions`), develop `f3e59ba`
+
+Written by PhosKinTime's study runner on its tests' synthetic study (`tests/study_synthetic.py` `write_study`), with
+phoskintime-vis's script (kept outside both repositories; it calls `write_study` and `phoskintime.study.run`):
+`study_reference` with `[study] network_storage = "reference"` (CONFLICT 4 resolved at `27885e1`: the network's edge
+files are referenced by sha256, never copied), `study_copy` with the network copied, `study_conditions` with conditions
+`ctrl` and `inh`. A study with latent TFs (the TF's own data removed, `data_drive_fallback = "latent"`) fits, then stops
+in PhosKinTime's insights (`KeyError: 'knot'`, reported); there is no such bundle yet.

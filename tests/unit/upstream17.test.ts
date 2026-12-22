@@ -15,7 +15,7 @@ import { str } from '../../src/lib/transforms/table'
 import { trajRows } from '../../src/lib/panels/common'
 import { availability, UNFITTED } from '../../src/lib/panels/availability'
 import { PANELS } from '../../src/lib/panels/registry'
-import { networkByReference, networkReferencePath, parseNetworkReference, removedLines, studyHeader } from '../../src/lib/model/study'
+import { isReferencedInput, licenceSummary, networkByReference, networkReferencePath, readNetworkRecord, removedLines, studyHeader } from '../../src/lib/model/study'
 import type { Table } from '../../src/lib/model/types'
 
 const DIR = resolve(__dirname, '../fixtures/upstream-1.7')
@@ -29,6 +29,8 @@ const FIXTURES: [string, string][] = [
   ['conditions15.pkt.zip', '1.5'],
   ['conditions16.pkt.zip', '1.6'],
   ['study_reference.pkt.zip', '1.7'],
+  ['study_copy.pkt.zip', '1.7'],
+  ['study_conditions.pkt.zip', '1.7'],
   ['study_removed.pkt.zip', '1.7'],
 ]
 
@@ -93,7 +95,7 @@ describe('bundles of schema 1.3–1.7 written by PhosKinTime 0.7.2', () => {
     expect(rows[2].statePattern).toBeNull()
   })
 
-  for (const n of ['conditions15.pkt.zip', 'conditions16.pkt.zip'])
+  for (const n of ['conditions15.pkt.zip', 'conditions16.pkt.zip', 'study_conditions.pkt.zip'])
     it(`1.5: ${n}: kinase activity and steady state hold one condition at a time, never pooled`, async () => {
       const b = await open(n)
       expect(b.conditionIds).toEqual(['ctrl', 'inh'])
@@ -108,25 +110,55 @@ describe('bundles of schema 1.3–1.7 written by PhosKinTime 0.7.2', () => {
         }
         expect(seen.ctrl + seen.inh, name).toBe(all.rows)
       }
-      expect(b.meta.initialState?.policy).toBe(n === 'conditions16.pkt.zip' ? 'per_layer' : 'steady_state_all')
+      expect(b.meta.initialState?.policy).toBe(n === 'conditions15.pkt.zip' ? 'steady_state_all' : 'per_layer')
     })
 
-  it('1.7: the study, its network stored by reference and its build command', async () => {
+  it('1.7: a network stored by reference: its edge inputs are referenced by sha256, with the rebuild command and licences', async () => {
     const b = await open('study_reference.pkt.zip')
-    expect(b.meta.study).toMatchObject({ name: 's', label: 'network', mechanism: 'mechanism.toml', data: 'data.xlsx', network: 'network', networkStorage: 'reference' })
+    expect(b.meta.study).toMatchObject({ label: 'network', network: 'network', networkStorage: 'reference' })
     expect(Object.keys(b.meta.study!.filesSha256)).toContain('network/edges.parquet')
-    expect(studyHeader(b.meta)).toBe('Study: s (network)')
+    expect(studyHeader(b.meta)).toBe('Study: s_by_reference (network)')
     expect(networkByReference(b.meta)).toBe(true)
-    // the study's copy holds no edge tables; CONTRACTS.md §7 also leaves out the engine's copies of the edges, but
-    // PhosKinTime b36e72a still writes provenance/inputs/00_kinase_net.csv and 01_tf_net.csv (ECOSYSTEM_LOG CONFLICT 4)
-    for (const x of b.meta.files.filter((f) => f.path.startsWith('provenance/study/')))
-      expect(x.path, x.path).not.toMatch(/network\/(edges|nodes)\.|inputs\/(kinase_net|tf_net|tf_signs)\.csv/)
-    const path = networkReferencePath(b.meta)
-    expect(path).toBe('provenance/study/folder/network/network_reference.json')
-    const ref = parseNetworkReference(await b.text(path!))
-    expect(ref.format).toBe('phoskintime-network-reference/1')
-    expect(ref.build).toMatch(/python -c pass$/)
-    expect(Object.keys(ref.files)).toEqual(expect.arrayContaining(['edges.parquet', 'manifest.json']))
+    // none of the network's edge files is in the bundle (CONTRACTS.md §7; ECOSYSTEM_LOG CONFLICT 4, resolved)
+    for (const f of b.meta.files) expect(f.path, f.path).not.toMatch(/network\/(edges|nodes)\.|(kinase_net|tf_net|tf_signs)\.csv$/)
+    // the run's edge inputs are listed by sha256, not copied, never missing
+    const edgeInputs = b.meta.inputs.filter((i) => /^(kinase_net|tf_net|tf_signs)\.csv$/.test(i.name))
+    expect(edgeInputs.map((i) => i.name).sort()).toEqual(['kinase_net.csv', 'tf_net.csv'])
+    for (const i of edgeInputs) {
+      expect(i).toMatchObject({ copied: false, path: null })
+      expect(i.sha256).toMatch(/^[0-9a-f]{64}$/)
+      expect(isReferencedInput(i)).toBe(true)
+    }
+    expect(b.meta.inputs.filter((i) => !isReferencedInput(i)).every((i) => i.path && b.meta.files.some((f) => f.path === i.path))).toBe(true)
+    expect(b.meta.warnings.filter((w) => w.code === 'input_by_reference').length).toBe(2)
+    expect(b.problems).toEqual([])
+    const rec = (await readNetworkRecord(b))!
+    expect(rec.error).toBeNull()
+    expect(rec.referencePath).toBe('provenance/study/folder/network/network_reference.json')
+    expect(rec.reference?.format).toBe('phoskintime-network-reference/1')
+    expect(rec.reference?.build).toMatch(/python -c pass$/)
+    expect(rec.manifestPath).toBe('provenance/study/folder/network/manifest.json')
+    expect(rec.licences).toEqual(['synthetic: CC0'])
+  })
+
+  it('1.7: a network stored by copy: edges and inputs are in the bundle, with the licences; no reference', async () => {
+    const b = await open('study_copy.pkt.zip')
+    expect(b.meta.study).toMatchObject({ label: 'network', network: 'network', networkStorage: null })
+    expect(networkByReference(b.meta)).toBe(false)
+    expect(networkReferencePath(b.meta)).toBeNull()
+    expect(b.meta.files.some((f) => f.path === 'provenance/study/folder/network/edges.parquet')).toBe(true)
+    for (const i of b.meta.inputs) {
+      expect(isReferencedInput(i), i.name).toBe(false)
+      expect(b.meta.files.some((f) => f.path === i.path), i.name).toBe(true)
+    }
+    expect(b.meta.warnings.some((w) => w.code === 'input_by_reference')).toBe(false)
+    const rec = (await readNetworkRecord(b))!
+    expect(rec).toMatchObject({ reference: null, referencePath: null, licences: ['synthetic: CC0'], error: null })
+  })
+
+  it('licence summary words', () => {
+    expect(licenceSummary({ omnipath: 'CC BY 4.0', no_redistribution: true })).toEqual(['omnipath: CC BY 4.0', 'no redistribution'])
+    expect(licenceSummary(null)).toEqual([])
   })
 
   it('1.7: removed parameter groups (no effect) are listed and not estimated', async () => {

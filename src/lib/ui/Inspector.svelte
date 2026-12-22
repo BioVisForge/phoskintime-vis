@@ -3,7 +3,7 @@
   import { provenanceRows } from '../model/provenance'
   import { app } from './state.svelte'
   import { PANELS } from '../panels/registry'
-  import { networkByReference, networkReferencePath, parseNetworkReference, removedLines, type NetworkReference } from '../model/study'
+  import { networkByReference, readNetworkRecord, removedLines, type NetworkRecord } from '../model/study'
 
   const b = $derived(app.active)
   const m = $derived(b?.meta)
@@ -18,17 +18,12 @@
   )
   const petab = $derived(m ? m.files.filter((f) => f.kind === 'petab').map((f) => f.path) : [])
   // 1.7: a network stored by reference; its build command is in network_reference.json (provenance/study/...)
-  let reference = $state<{ path: string; ref: NetworkReference | null; error: string | null } | null>(null)
+  // and the network's licences from its manifest.json (copied or by reference)
+  let network = $state<NetworkRecord | null>(null)
   $effect(() => {
     const bb = b
-    reference = null
-    if (!bb || !networkByReference(bb.meta)) return
-    const path = networkReferencePath(bb.meta)
-    if (!path) { reference = { path: '', ref: null, error: 'network_reference.json is not listed in this bundle' }; return }
-    bb.text(path).then(
-      (t) => { if (app.active === bb) reference = { path, ref: parseNetworkReference(t), error: null } },
-      (e) => { if (app.active === bb) reference = { path, ref: null, error: String(e?.message ?? e) } },
-    )
+    network = null
+    if (bb) readNetworkRecord(bb).then((r) => { if (app.active === bb) network = r })
   })
   const issueUrl = (commit: string) => `https://github.com/bibymaths/phoskintime/blob/${commit}/KNOWN_ISSUES.md`
 </script>
@@ -94,16 +89,19 @@
         </dl>
         {#if networkByReference(m)}
           <p class="warn" data-testid="network-reference-notice">Network stored by reference: not in this bundle. Its tables and the engine’s copies of the edges are left out; their sha256 are kept.</p>
-          {#if reference?.ref}
+          {#if network?.reference}
             <dl data-testid="network-reference-record">
-              {#if reference.ref.build}<dt>build</dt><dd><code data-testid="network-build">{reference.ref.build}</code></dd>{/if}
-              {#if reference.ref.ptmweaveVersion}<dt>ptmweave</dt><dd>{reference.ref.ptmweaveVersion}</dd>{/if}
-              {#each Object.entries(reference.ref.licences) as [k, v]}<dt>licence</dt><dd>{k}: {v}</dd>{/each}
-              <dt>record</dt><dd><code>{reference.path}</code></dd>
+              {#if network.reference.build}<dt>rebuild</dt><dd><code data-testid="network-build">{network.reference.build}</code></dd>{/if}
+              {#if network.reference.ptmweaveVersion}<dt>ptmweave</dt><dd>{network.reference.ptmweaveVersion}</dd>{/if}
+              <dt>record</dt><dd><code>{network.referencePath}</code></dd>
             </dl>
             <p class="dim">The command is shown, never run.</p>
-          {:else if reference?.error}<p class="dim">{reference.error}</p>{/if}
+          {/if}
         {/if}
+        {#if network?.licences.length}
+          <p class="licences" data-testid="network-licences"><b>Network licences</b> (from its manifest.json): {network.licences.join('; ')}</p>
+        {/if}
+        {#if network?.error}<p class="dim">{network.error}</p>{/if}
         {#if Object.keys(m.study.filesSha256).length}
           <details><summary>Study folder: {Object.keys(m.study.filesSha256).length} files (sha256)</summary>
             <dl class="sha">{#each Object.entries(m.study.filesSha256) as [f, h]}<dt><code>{f}</code></dt><dd><code title={h}>{h.slice(0, 12)}</code></dd>{/each}</dl>
@@ -180,6 +178,7 @@
   .warn { background: var(--pkv-warn-bg); color: var(--pkv-warn-ink); padding: 4px 8px; border-radius: 4px; }
   .mismatch { background: var(--pkv-bad-bg); color: var(--pkv-bad-ink); padding: 4px 8px 4px 22px; border-radius: 4px; overflow-wrap: anywhere; }
   .dim { color: var(--pkv-ink-2); }
+  .licences { margin: 6px 0; }
   .laws { margin: 4px 0; padding-left: 18px; }
   .sha { margin-top: 4px; }
   details summary { cursor: pointer; color: var(--pkv-ink-2); }

@@ -20,7 +20,7 @@
     // the dense grid when the bundle has it; states without data are left out (they would set the scale)
     fromDense = bundle.hasTable('trajectories_dense')
     bundle.table(fromDense ? 'trajectories_dense' : 'trajectories').then((x) => {
-      const k = withoutUnobserved(x)
+      const k = withoutUnobserved(x, { fitted: bundle.meta.fitted })
       dropped = k.dropped
       t = k.table
     })
@@ -63,7 +63,9 @@
   })
 </script>
 
-{#if !flat}<Loading />{:else}
+{#if !flat}<Loading />{:else if !layers.length}
+  <p>No predicted series to draw{dropped.length ? ' (every state is without data in this condition)' : ''}.</p>
+{:else}
   {#if app.rawLines}
     <div class="three">
       {#each raw as r}

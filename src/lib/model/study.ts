@@ -3,6 +3,7 @@
  * removed for having no effect and latent TFs. PhosKinTime docs/ecosystem/VIS_PROPOSAL.md and CONTRACTS.md §7.
  */
 import type { BundleMeta } from './types'
+import type { LoadedBundle } from './bundle'
 
 /** The network's tables are not in the bundle: only their sha256 and the command that builds them. */
 export function networkByReference(m: BundleMeta): boolean {
@@ -58,4 +59,55 @@ export function removedLines(m: BundleMeta): string[] {
 /** The latent-TF label ("unobserved (latent)") of a TF, or null when the TF is not latent. */
 export function latentLabel(m: BundleMeta, tf: string): string | null {
   return m.latentTfs?.tfs.some((t) => t.tf === tf) ? m.latentTfs.label : null
+}
+
+/** The network folder's manifest.json in the study's copy (by copy and by reference alike); null without one. */
+export function networkManifestPath(m: BundleMeta): string | null {
+  if (!m.study?.network) return null
+  const want = `provenance/study/folder/${m.study.network}/manifest.json`
+  if (m.files.some((f) => f.path === want)) return want
+  const ref = networkReferencePath(m)
+  const beside = ref ? ref.replace(/network_reference\.json$/, 'manifest.json') : null
+  return beside && m.files.some((f) => f.path === beside) ? beside : null
+}
+
+/** "<source>: <licence>" per entry of the network manifest's licences; booleans (no_redistribution) as words. */
+export function licenceSummary(licences: unknown): string[] {
+  if (!licences || typeof licences !== 'object' || Array.isArray(licences)) return []
+  return Object.entries(licences as Record<string, unknown>).map(([k, v]) =>
+    v === true ? `${k.replace(/_/g, ' ')}` : v === false ? `${k.replace(/_/g, ' ')}: no` : `${k}: ${typeof v === 'object' ? JSON.stringify(v) : String(v)}`,
+  )
+}
+
+export interface NetworkRecord {
+  /** network_reference.json, when the network is stored by reference */
+  reference: NetworkReference | null
+  referencePath: string | null
+  /** licence lines from the network's manifest.json */
+  licences: string[]
+  manifestPath: string | null
+  error: string | null
+}
+
+/** Read the study network's manifest (licences) and, by reference, its network_reference.json. Text only. */
+export async function readNetworkRecord(b: LoadedBundle): Promise<NetworkRecord | null> {
+  const m = b.meta
+  if (!m.study?.network) return null
+  const out: NetworkRecord = { reference: null, referencePath: null, licences: [], manifestPath: networkManifestPath(m), error: null }
+  try {
+    if (out.manifestPath) out.licences = licenceSummary((JSON.parse(await b.text(out.manifestPath)) as Record<string, unknown>).licences)
+    if (networkByReference(m)) {
+      out.referencePath = networkReferencePath(m)
+      if (out.referencePath) out.reference = parseNetworkReference(await b.text(out.referencePath))
+      else out.error = 'network_reference.json is not listed in this bundle'
+    }
+  } catch (e) {
+    out.error = String((e as Error)?.message ?? e)
+  }
+  return out
+}
+
+/** An input left out of the bundle and listed by its sha256 (copied false), e.g. a network's edges by reference. */
+export function isReferencedInput(i: BundleMeta['inputs'][number]): boolean {
+  return i.copied === false || (i.copied === null && !i.path)
 }
