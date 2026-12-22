@@ -59,5 +59,11 @@ meaning is unchanged.
 
 ## Size budget
 
-The single-file build is 2.5 MB at most, including the fonts and PDF libraries. Measured sizes
+The single-file build is 3.0 MB at most, including the fonts and PDF libraries. Measured sizes
 are in `docs/performance.md`.
+
+Raised from 2.5 MB on 2026-12-22, for 0.6.0, by the owner's decision. Each bundle is validated against
+its own contract, and the page forbids eval, so every contract ships as a precompiled ajv validator.
+Schemas 1.3–1.7 (PhosKinTime 0.7.2) add five of them, about 0.5 MB. The file went from
+2,223,890 B (0.5.0) to 2,734,104 B. Turning off ref inlining saves only about 3 %. A smaller
+runtime validator that runs without eval would mean a new dependency.

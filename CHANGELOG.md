@@ -17,6 +17,10 @@ For PhosKinTime 0.7.2 (bundle schema 1.7), vendored from the v0.7.2 tag, commit 
 - **ui:** A network stored by reference: its edge inputs are shown by name and sha256 as referenced, not copied, never as missing, with the rebuild command from `network_reference.json` (shown, never run). The network's licences, from its `manifest.json`, by copy or by reference
 - **fixtures:** Study bundles written by the released PhosKinTime 0.7.2 (by reference, by copy, two conditions, a latent TF) and bundles of schemas 1.3–1.6 from PhosKinTime's own tests (`tests/fixtures/upstream-1.7/`; synthetic)
 
+### Changed
+
+- **ci:** Single-file size budget raised from 2.5 MB to 3.0 MB: the five new schema validators add about 0.5 MB (the file is 2.73 MB; `docs/decisions/0004-ui-stack.md`)
+
 ### Fixed
 
 - **panels:** All trajectories drew an empty plot with NaN transforms for a model without data, whose rows are all `unobserved`
