@@ -7,7 +7,8 @@
   import { edgesOf, type Edge } from '../../derive/network'
   import { contributions, stack, type Activity } from '../../derive/contributions'
   import { num, str } from '../../transforms/table'
-  import { symlogTicks } from '../common'
+  import { conditionNote, symlogTicks } from '../common'
+  import type { Table } from '../../model/types'
   import Loading from '../Loading.svelte'
 
   const MATRIX = 'matrix_W_site_kinase'
@@ -16,10 +17,12 @@
   let edges = $state.raw<Edge[] | null>(null)
   let activity = $state.raw<Activity[] | null>(null)
   let representation = $state('')
+  let ka = $state.raw<Table | null>(null)
   let chosen = $state(ps.get('site', ''))
   $effect(() => ps.set('site', chosen))
   $effect(() => {
     Promise.all([bundle.array(MATRIX), bundle.table('matrix_labels'), bundle.table('kinase_activity')]).then(([w, l, t]) => {
+      ka = t
       const K = str(t, 'kinase'), T = num(t, 'time'), V = num(t, 'value'), R = str(t, 'representation')
       representation = R.includes('rhs_pchip') ? 'rhs_pchip' : (R[0] ?? '')
       activity = Array.from({ length: t.rows }, (_, i) => i).filter((i) => R[i] === 'rhs_pchip').map((i) => ({ kinase: K[i]!, time: T[i], value: V[i] }))
@@ -41,6 +44,7 @@
     report.rows = c ? [...stacked.map((r) => ({ site, kinase: r.kinase, time: r.time, weight: r.weight, contribution: r.value })), ...c.total.map((r) => ({ site, kinase: 'total', time: r.time, weight: null, contribution: r.value }))] : []
     report.notes = [
       'W(site, kinase) × the kinase drive the right-hand side integrates (rhs_pchip), stacked per kinase; the black line is their sum, the site’s drive S in the run’s SBML model (checked against libroadrunner on all four model families). It is the drive into the site, not the phosphorylation level, and not what a knockout would give.',
+      ...conditionNote(bundle, ka),
       ...(c?.missing ? [`${c.missing} time points lack a value for some kinase: no total there.`] : []),
     ]
   })

@@ -103,15 +103,17 @@ a worker (`src/lib/workers`).
 
 | Schema | Status |
 |---|---|
+| 1.7 | PhosKinTime's published schema (0.7.2), vendored in `contracts/phoskintime/1.7/`; adds studies, removed parameter groups and latent TFs; a network stored by reference |
+| 1.3–1.6 | PhosKinTime's published schemas (0.7.2), `contracts/phoskintime/1.3/` to `1.6/`; add models without data and value provenance (1.3), forms and state patterns (1.4), kinase activity and steady state per condition (1.5), initial state per layer (1.6) |
 | 1.2 | PhosKinTime's published contract (0.7.1), vendored in `contracts/phoskintime/1.2/`; adds trajectory roles, conditions, the dense model line and source-data provenance |
 | 1.1 | PhosKinTime's published contract (0.7.0), vendored in `contracts/phoskintime/1.1/`; adds identifiability |
 | 1.0 | PhosKinTime's published contract, `contracts/phoskintime/1.0/` |
 | 1.0 with workflow `protwise` | legacy: the frozen draft written here (`contracts/phoskintime/1.0-draft/`); PhosKinTime never published a protwise contract |
-| 1.x (x > 2) | checked as 1.2 and loaded with a notice; unknown fields are ignored |
+| 1.x (x > 7) | checked as 1.7 and loaded with a notice; unknown fields are ignored |
 | ≥ 2.0 | refused with a clear message |
 
-The contracts were vendored from PhosKinTime's v0.7.1 tag, commit `d2d8ba4` (`docs/upstream-status.md`),
-and are byte-identical to it; 1.0 and 1.1 are unchanged since v0.7.0. Experiment bundles (`.pke.zip`) and the in-browser
+The contracts were vendored from PhosKinTime's v0.7.2 tag, commit `52ee315` (`docs/upstream-status.md`),
+and are byte-identical to it; 1.0 to 1.2 are unchanged since v0.7.1. Experiment bundles (`.pke.zip`) and the in-browser
 engine are not supported yet: [proposal](docs/design/EXPERIMENTS_AND_BROWSER_ENGINE.md).
 
 **Identifiability (1.1).** Each parameter shows its label as the bundle writes it, the data-only

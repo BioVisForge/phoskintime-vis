@@ -6,6 +6,7 @@
   import type { Table } from '../../model/types'
   import { num, str } from '../../transforms/table'
   import Loading from '../Loading.svelte'
+  import { conditionNote } from '../common'
   import { kinaseNote, kinaseRepresentation } from '../../derive/kinase'
 
   let { bundle, report }: PanelProps = $props()
@@ -32,7 +33,7 @@
   const shown = $derived(rows.filter((r) => top.includes(r.kinase) && (r.rep === main || (overlay && main !== 'export_linear' && r.rep === 'export_linear'))))
   $effect(() => {
     report.rows = shown
-    report.notes = [kinaseNote(main, bundle.missingReason('kinase_activity') ?? null)]
+    report.notes = [kinaseNote(main, bundle.missingReason('kinase_activity') ?? null), ...conditionNote(bundle, t)]
   })
 </script>
 

@@ -3,6 +3,32 @@
 All notable changes to PhosKinTime-Vis are documented here. The project follows
 [Semantic Versioning](https://semver.org/) and [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [0.6.0] - 2026-12-22
+
+For PhosKinTime 0.7.2 (bundle schema 1.7), vendored from the v0.7.2 tag, commit `52ee315`.
+
+### Added
+
+- **contracts:** PhosKinTime's published schemas 1.3–1.7 (byte-identical to the v0.7.2 tag); 1.0–1.2 unchanged. Newer 1.x are checked as 1.7 with a notice naming both versions
+- **ui:** A model without data (1.3, `fitted: false`) is marked "values given, not fitted"; the fit panels are not available and say why; the time series and All trajectories draw its simulation
+- **ui:** Inspector: value provenance (fitted, given, placeholder, with a warning for placeholders), prescribed model inputs, conservation laws, steady-state method, PEtab files, forms and state patterns (1.3, 1.4)
+- **panels:** Kinase activity and steady state per condition (1.5), one condition at a time, never pooled; exported titles name the condition. Initial state "per layer" (1.6)
+- **ui:** Studies (1.7): a study header; removed parameter groups ("no effect"), not counted as fitted; latent TFs labelled "unobserved (latent)" with their knots and targets
+- **ui:** A network stored by reference: its edge inputs are shown by name and sha256 as referenced, not copied, never as missing, with the rebuild command from `network_reference.json` (shown, never run). The network's licences, from its `manifest.json`, by copy or by reference
+- **fixtures:** Study bundles written by the released PhosKinTime 0.7.2 (by reference, by copy, two conditions, a latent TF) and bundles of schemas 1.3–1.6 from PhosKinTime's own tests (`tests/fixtures/upstream-1.7/`; synthetic)
+
+### Changed
+
+- **ci:** Single-file size budget raised from 2.5 MB to 3.0 MB: the five new schema validators add about 0.5 MB (the file is 2.73 MB; `docs/decisions/0004-ui-stack.md`)
+
+### Fixed
+
+- **panels:** All trajectories drew an empty plot with NaN transforms for a model without data, whose rows are all `unobserved`
+
+### Tests
+
+- **e2e:** Every 1.3–1.7 fixture renders every available panel without errors in Chromium and Firefox; by reference, by copy, conditions, removed groups and latent TFs in the UI
+
 ## [0.5.0] - 2026-12-19
 
 For PhosKinTime 0.7.1 (bundle contract 1.2), vendored from the v0.7.1 tag, commit `d2d8ba4`.

@@ -2,6 +2,8 @@ import type { LoadedBundle } from '../model/bundle'
 import { parseVersion } from '../contracts/version'
 import type { Availability, PanelDef } from './types'
 
+export const UNFITTED = 'Model without data: values given, not fitted. There is no fit to assess.'
+
 /** Panels are enabled by what the bundle contains, never by fixed lists. */
 export function availability(p: PanelDef, b: LoadedBundle): Availability {
   if (p.workflow !== 'any' && !b.meta.workflows.includes(p.workflow)) return { ok: false, reason: `Not a ${p.workflow} bundle.` }
@@ -9,6 +11,8 @@ export function availability(p: PanelDef, b: LoadedBundle): Availability {
   const min = parseVersion(p.minSchema)
   if (v && min && (v.major < min.major || (v.major === min.major && v.minor < min.minor)))
     return { ok: false, reason: `Needs bundle schema ${p.minSchema} or newer (bundle is ${b.meta.schemaVersion}).` }
+  // 1.3: a model built without data has no fit to assess (its values are given, not estimated)
+  if (b.meta.fitted === false && p.topic === 'fit') return { ok: false, reason: UNFITTED }
   for (const r of p.requires) {
     if (!b.hasTable(r.table)) {
       const why = b.missingReason(r.table)

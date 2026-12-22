@@ -44,8 +44,8 @@ jobs:
         with: { node-version-file: .nvmrc, cache: npm }
       - run: npm ci
       - run: npm run build:single
-      - name: Single-file size budget (2.5 MB)
-        run: test "$(stat -c %s dist-single/index.html)" -le 2500000
+      - name: Single-file size budget (3.0 MB, docs/decisions/0004-ui-stack.md)
+        run: test "$(stat -c %s dist-single/index.html)" -le 3000000
       - run: npm run build
       - uses: actions/upload-artifact@v4
         with: { name: dist-single, path: dist-single/index.html }

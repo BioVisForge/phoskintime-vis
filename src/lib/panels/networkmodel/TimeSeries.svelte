@@ -24,7 +24,10 @@
   })
   const protein = $derived(pick(app.ctx.protein, t ? proteins(t) : []))
   const multi = $derived(bundle.conditionIds.length > 1)
-  const label = (r: TrajRow) => ({ ...r, panel: layerLabel(bundle, r.layer), series: r.psite ?? r.layer, cond: r.condition ?? '', z: `${r.state}\u0000${r.condition ?? ''}` })
+  // a State series (1.4) is its own series and legend entry, next to its site marginal, never merged into it
+  // a model without data (1.3): every row is unobserved and every line is the simulation itself, drawn as such
+  const unfitted = $derived(bundle.meta.fitted === false)
+  const label = (r: TrajRow) => ({ ...r, role: unfitted && r.role === 'unobserved' ? 'observed' : r.role, panel: layerLabel(bundle, r.layer), series: r.statePattern !== null ? `State ${r.statePattern}` : (r.psite ?? r.layer), cond: r.condition ?? '', z: `${r.state}\u0000${r.condition ?? ''}\u0000${r.statePattern ?? ''}` })
   const points = $derived(t ? trajRows(t, { protein, best: true }).map(label) : [])
   // the model line: the dense table when the bundle has it, else the stored observation grid. A state the dense
   // table leaves out (a prescribed input: its rows are the data it follows) keeps its stored rows.
@@ -51,6 +54,7 @@
       dense ? 'Model lines from trajectories_dense (a dense time grid); points from trajectories (the observations).' : 'Model lines join the predictions at the stored observation times (no trajectories_dense in this bundle).',
       ...(multi ? [`One row of panels per condition (${bundle.conditionIds.join(', ')}); the conditions share the kinetic parameters and are never pooled.`] : []),
       ...(prescribed.length ? [`Prescribed (model input, dashed; diamonds are the data it follows; not a fit and not in any fit metric): ${prescribed.join(', ')}.`] : []),
+      ...(unfitted ? ['Model without data: every line is its simulation with the given values; there are no observations and no fit.'] : []),
       ...(unobserved.length ? [`No data in its condition: ${unobserved.join(', ')} (${showUnobserved ? 'drawn grey' : 'not drawn'}; the model is not constrained there).`] : []),
     ]
   })

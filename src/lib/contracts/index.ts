@@ -20,6 +20,11 @@ export interface ContractResult {
   notices: string[]
 }
 
+/** The warning for a newer minor than the viewer knows (PhosKinTime docs/ecosystem/VIS_PROPOSAL.md, rule 1). */
+export function newerSchemaNotice(bundle: string, known: string): string {
+  return `This bundle uses schema ${bundle}; this viewer knows up to ${known}. It is shown with the ${known} contract: fields added after ${known} are not shown.`
+}
+
 /** Check a parsed manifest against the vendored schema for its version and adapt it. */
 export function applyContract(manifest: unknown): ContractResult {
   if (!manifest || typeof manifest !== 'object') throw new ContractError('manifest.json is not a JSON object.', 'unreadable')
@@ -29,8 +34,8 @@ export function applyContract(manifest: unknown): ContractResult {
   const adapter = adapterFor(v.major)
   if (!adapter) {
     throw new ContractError(
-      `Unsupported bundle schema ${v.raw}. This viewer supports major version(s) ${supportedMajors().join(', ')}.x. ` +
-        `Open it with a newer PhosKinTime-Vis release, or re-export the bundle with a schema this viewer supports.`,
+      `This bundle uses schema ${v.raw}, a major version this viewer cannot read. Update phoskintime-vis. ` +
+        `(This viewer reads major version(s) ${supportedMajors().join(', ')}.x.)`,
       'unsupported-version',
     )
   }
@@ -45,6 +50,6 @@ export function applyContract(manifest: unknown): ContractResult {
   }
   const notices: string[] = []
   if (choice.notice) notices.push(choice.notice)
-  if (newer) notices.push(`Bundle schema ${v.raw} is newer than this viewer knows (${v.major}.${adapter.maxKnownMinor}); unknown fields are ignored.`)
+  if (newer) notices.push(newerSchemaNotice(v.raw, `${v.major}.${adapter.maxKnownMinor}`))
   return { meta: adapter.toMeta(m), contract: choice.contract, draft: choice.draft, notices }
 }

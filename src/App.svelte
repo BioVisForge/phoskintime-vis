@@ -1,4 +1,5 @@
 <script lang="ts">
+  import RunHeader from './lib/ui/RunHeader.svelte'
   import { setPlotDefaults } from 'svelteplot'
   import { app } from './lib/ui/state.svelte'
   import Opener from './lib/ui/Opener.svelte'
@@ -70,6 +71,7 @@
     {#if app.active && app.active.verifyState === 'unverified'}
       <p class="unverified" role="alert" data-testid="unverified-banner"><b>Unverified bundle.</b> {app.active.label} failed {app.active.problems.length} integrity check{app.active.problems.length === 1 ? '' : 's'} and was opened anyway. Do not rely on its figures; every export says UNVERIFIED.</p>
     {/if}
+    {#if app.active && !showCompare}<RunHeader bundle={app.active} />{/if}
     {#if app.engineFlag && app.bundles.length}
       <p class="flag"><a href="#/overview" onclick={(e) => { e.preventDefault(); whatif = !whatif }}>{whatif ? 'Close' : 'Open'} What-if (mock engine, feature flag)</a></p>
     {/if}

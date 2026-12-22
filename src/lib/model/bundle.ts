@@ -8,7 +8,13 @@ import { inspectBundle, type Inspection } from './check'
 import type { BundleMeta, FileCheck, FileEntry, NpyArray, Problem, Table, VerifyState } from './types'
 
 /** Tables a multi-condition bundle splits by its `condition` column. */
-const SPLIT_BY_CONDITION = new Set(['trajectories', 'trajectories_dense'])
+/** Tables whose rows belong to one condition: trajectories (1.2); kinase_activity and steady_state (1.5). A table
+ * without a condition column (older schemas) is shared by every condition and is not split. */
+/** Tables whose State series (1.4 state_pattern not null) are left out of what panels see: they draw site
+ * marginals, and a State series is never merged into one. tableAll keeps them (the time series draws them apart). */
+const MARGINAL_ONLY = new Set(['trajectories', 'trajectories_dense'])
+
+export const SPLIT_BY_CONDITION = new Set(['trajectories', 'trajectories_dense', 'kinase_activity', 'steady_state'])
 
 /** The bundle fails its checks: refused unless the caller opens it unverified. */
 export class BundleRefused extends Error {
@@ -126,19 +132,21 @@ export class LoadedBundle {
   }
 
   /**
-   * A table as panels see it: trajectories and trajectories_dense of a multi-condition bundle hold the rows of
-   * the selected condition only (tableAll gives every row).
+   * A table as panels see it: the tables of SPLIT_BY_CONDITION of a multi-condition bundle hold the rows of the
+   * selected condition only (tableAll gives every row).
    */
   private tableRaw(name: string): Promise<Table> {
     const cond = SPLIT_BY_CONDITION.has(name) ? this.selected : null
-    if (cond === null) return this.tableAll_(name)
-    const key = `${name}\u0000${cond}`
+    const marginal = MARGINAL_ONLY.has(name)
+    if (cond === null && !marginal) return this.tableAll_(name)
+    const key = `${name}\u0000${cond ?? ''}\u0000view`
     let p = this.tables.get(key)
     if (!p) {
       p = this.tableAll_(name).then((t) => {
-        if (!('condition' in t.columns)) return t
-        const c = str(t, 'condition')
-        return selectRows(t, where(t, (i) => c[i] === cond))
+        const c = cond !== null && 'condition' in t.columns ? str(t, 'condition') : null
+        const sp = marginal && 'state_pattern' in t.columns ? str(t, 'state_pattern') : null
+        if (!c && !(sp && sp.some((x) => x !== null))) return t
+        return selectRows(t, where(t, (i) => (!c || c[i] === cond) && (!sp || sp[i] === null)), name)
       })
       this.tables.set(key, p)
     }

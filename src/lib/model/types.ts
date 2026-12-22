@@ -34,7 +34,7 @@ export interface FileEntry {
   path: string
   sha256: string
   bytes: number
-  kind: 'provenance' | 'table' | 'array' | 'resim'
+  kind: 'provenance' | 'table' | 'array' | 'resim' | 'petab'
   table?: string
   rows?: number
   columns?: { name: string; dtype: Column['dtype']; unit: string | null; nullable: boolean }[]
@@ -91,7 +91,7 @@ export interface BundleMeta {
   parameterOrderSha256: string
   stateOrderSha256: string
   /** `path`: the copy in the bundle, when the producer copied the input */
-  inputs: { name: string; sha256: string; bytes: number | null; path: string | null }[]
+  inputs: { name: string; sha256: string; bytes: number | null; path: string | null; copied: boolean | null }[]
   files: FileEntry[]
   layers: LayerMeta[]
   parameters: ParameterMeta[]
@@ -112,6 +112,62 @@ export interface BundleMeta {
   initialState: { policy: string | null; maxPhoFrac: number | null } | null
   /** Since 1.2: the experimental conditions in table order; empty = one implicit condition. */
   conditions: ConditionMeta[]
+  /** 1.3: false for a model built without data (values given, not fitted); null when the bundle does not say */
+  fitted: boolean | null
+  /** 1.3: trajectories rows with an observed value */
+  observations: number | null
+  /** 1.3: parameters per provenance label (fitted, from_tool, ..., placeholder) */
+  valueProvenance: Record<string, number> | null
+  /** 1.3: prescribed forcing series of the mechanism (never observations) */
+  modelInputs: ModelInputMeta[]
+  /** 1.3: the model's conservation laws (species id → coefficient) */
+  conservationLaws: Record<string, number>[] | null
+  /** 1.3: how the steady states are solved, as written */
+  steadyStateMethod: string | null
+  /** 1.4: the model's generated form set; null for a shipped set */
+  forms: { sets: string | null; count: number | null; idScheme: string | null } | null
+  /** 1.4: number of distinct State series */
+  statePatterns: number | null
+  /** 1.7: the study folder the run read */
+  study: StudyMeta | null
+  /** 1.7: parameter groups with no structural effect, not estimated (V73) */
+  removedParameters: RemovedParameter[]
+  /** 1.7: TFs without data whose activity is a fitted curve (V71) */
+  latentTfs: LatentTfsMeta | null
+}
+
+export interface ModelInputMeta {
+  id: string
+  per: string | null
+  kind: string | null
+  role: string | null
+  source: string | null
+  value: string | null
+  doc: string | null
+}
+
+export interface StudyMeta {
+  name: string | null
+  label: string | null
+  mechanism: string | null
+  data: string | null
+  network: string | null
+  /** "reference": the network's tables are not in the bundle */
+  networkStorage: string | null
+  filesSha256: Record<string, string>
+}
+
+export interface RemovedParameter {
+  group: string
+  reason: string | null
+  value: unknown
+}
+
+export interface LatentTfsMeta {
+  /** the label PhosKinTime gives such a TF ("unobserved (latent)") */
+  label: string
+  tfs: { tf: string; targets: string[]; knots: number | null }[]
+  sharedAcrossConditions: boolean | null
 }
 
 export interface ConditionMeta {

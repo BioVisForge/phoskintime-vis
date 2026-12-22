@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { applyContract, ContractError } from '../../src/lib/contracts/index'
 import { FIX, haveFixtures, upstreamZip } from './helpers'
 import { LoadedBundle } from '../../src/lib/model/bundle'
@@ -26,7 +26,7 @@ describe.skipIf(!haveFixtures)('contracts and adapters', () => {
     } catch (e) {
       expect(e).toBeInstanceOf(ContractError)
       expect((e as ContractError).kind).toBe('unsupported-version')
-      expect((e as Error).message).toMatch(/Unsupported bundle schema 2\.0.*supports major version\(s\) 1/)
+      expect((e as Error).message).toMatch(/This bundle uses schema 2\.0, a major version this viewer cannot read\. Update phoskintime-vis\..*major version\(s\) 1/)
     }
   })
   it('validates a 1.1 bundle against the published 1.1 contract and keeps the producer DOI', () => {
@@ -48,12 +48,13 @@ describe.skipIf(!haveFixtures)('contracts and adapters', () => {
     expect(() => applyContract(m)).toThrow(/does not match bundle schema 1\.1/)
   })
   it('checks a newer minor against the newest contract, with a notice', () => {
-    const m = load('network-v11')
-    m.bundle_schema = '1.7'
+    // a bundle written by PhosKinTime 0.7.2 (schema 1.4), relabelled as a minor this viewer does not know
+    const m = JSON.parse(readFileSync(resolve(__dirname, '../fixtures/upstream-1.7/forms.pkt/manifest.json'), 'utf8'))
+    m.bundle_schema = '1.9'
     const r = applyContract(m)
-    expect(r.contract).toBe('1.2')
-    expect(r.meta.schemaVersion).toBe('1.7')
-    expect(r.notices.join(' ')).toMatch(/newer than this viewer knows \(1\.2\)/)
+    expect(r.contract).toBe('1.7')
+    expect(r.meta.schemaVersion).toBe('1.9')
+    expect(r.notices).toContain('This bundle uses schema 1.9; this viewer knows up to 1.7. It is shown with the 1.7 contract: fields added after 1.7 are not shown.')
   })
   it('rejects invalid manifests with details', () => {
     const m = load('network')

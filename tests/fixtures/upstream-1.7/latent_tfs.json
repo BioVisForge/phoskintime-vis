@@ -1,0 +1,47 @@
+{
+ "label": "unobserved (latent)",
+ "max_knots": 6,
+ "smoothness": 10.0,
+ "smoothness_prior": "RW2 on ln knot values, l_-1 = l_0 = 0, truncated to the knot bounds",
+ "knot_bounds": [
+  0.01,
+  100.0
+ ],
+ "shared_across_conditions": false,
+ "conditions": [],
+ "tfs": {
+  "T": {
+   "targets": [
+    "A"
+   ],
+   "knots": [
+    0.0,
+    1.0,
+    2.0
+   ],
+   "fixed": {
+    "time": 0.0,
+    "value": 1.0
+   }
+  }
+ },
+ "files": [
+  "latent_tfs/knots.csv",
+  "latent_tfs/curves.csv"
+ ],
+ "bands": [
+  "posterior"
+ ],
+ "identifiability": {
+  "T2|all|k1": "weakly determined",
+  "T2|all|k2": "partly determined",
+  "T2|all|k3": "partly determined",
+  "T2|all|k4": "data-determined",
+  "T2|all|k5": "data-determined",
+  "T3|all|k1": "weakly determined",
+  "T3|all|k2": "partly determined",
+  "T3|all|k3": "partly determined",
+  "T3|all|k4": "data-determined",
+  "T3|all|k5": "data-determined"
+ }
+}

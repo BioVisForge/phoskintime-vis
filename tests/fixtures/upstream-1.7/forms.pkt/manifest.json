@@ -1,0 +1,700 @@
+{
+  "bundle_schema": "1.4",
+  "bundle_id": "pkt-47765a729d17ba2f",
+  "created_utc": "2026-12-22T12:24:22Z",
+  "run_created_utc": "2026-12-22T12:24:22Z",
+  "producer": {
+    "phoskintime_version": "0.7.2",
+    "git_commit": "b36e72aeafa5867fc31348499ff20dac372abc31",
+    "git_dirty": false,
+    "code_fingerprint": "d52688b5bc50122b9b1e285bdb46ceacfd4d78eb9a5949100e222ccb797c468b",
+    "repository": "https://github.com/bibymaths/phoskintime",
+    "doi": "10.5281/zenodo.15334702",
+    "bundle_writer_version": "0.7.2"
+  },
+  "workflows": [
+    "networkmodel"
+  ],
+  "model": {
+    "model_id": "methylation_chain",
+    "description": "PhosKinTime global network model (signalling and gene-regulatory ODE system)"
+  },
+  "config_sha256": "459e74d3c749d7adbf4ff586a168112a67f1dc70f810ed2e56eb8795b4dbd22b",
+  "parameter_order_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "state_order_sha256": "bcb1c75080838210d87f305aa79ca1d0ca94002461ed354ceabf17ee94548e0a",
+  "layers": [
+    {
+      "id": "rna",
+      "label": "mRNA",
+      "unit": "fold change"
+    },
+    {
+      "id": "protein",
+      "label": "Protein",
+      "unit": "fold change"
+    },
+    {
+      "id": "phospho",
+      "label": "Phosphosite",
+      "unit": "fold change"
+    }
+  ],
+  "parameters": [],
+  "parameter_groups": [],
+  "inputs": [],
+  "fitted": false,
+  "observations": 0,
+  "value_provenance": {
+    "estimate": 20
+  },
+  "model_inputs": [
+    {
+      "id": "kinase_drive",
+      "per": "kinase",
+      "kind": "expr",
+      "role": "input",
+      "observed": false,
+      "extrapolate": "hold",
+      "source": "user",
+      "doc": "",
+      "value": "1 + 2 * exp(-0.1 * t)",
+      "grid": [
+        0.0,
+        5.0,
+        10.0,
+        30.0,
+        60.0
+      ]
+    }
+  ],
+  "files": [
+    {
+      "path": "petab/v1/conditions.tsv",
+      "sha256": "a99eb34e3c946c351204582a52d878c665518da46e09e2c734195f4d069180a9",
+      "bytes": 20,
+      "kind": "petab"
+    },
+    {
+      "path": "petab/v1/measurements.tsv",
+      "sha256": "2f7875e8164ac9d26f4a29ae77575e9f629c0b8343af72afaa1246dcba25487d",
+      "bytes": 52,
+      "kind": "petab"
+    },
+    {
+      "path": "petab/v1/model.xml",
+      "sha256": "b9f749d3b83c75a2754fd252af6f2a8974a12d3afe81be8425b9fa4fd2cb6211",
+      "bytes": 101254,
+      "kind": "petab"
+    },
+    {
+      "path": "petab/v1/observables.tsv",
+      "sha256": "56284862e0e321ef38237775b9e8adb92561a37eb0442b1aae48e421984a3744",
+      "bytes": 1167,
+      "kind": "petab"
+    },
+    {
+      "path": "petab/v1/parameters.tsv",
+      "sha256": "3a6b979c0335e5b394ad43e7aa78e7c90176c7070d587530b1799e55aed614fd",
+      "bytes": 749,
+      "kind": "petab"
+    },
+    {
+      "path": "petab/v1/problem.yaml",
+      "sha256": "e9eca104abbb5428aa72cb1949aa57895cd13cad148b2634d44f3cd7f416f212",
+      "bytes": 199,
+      "kind": "petab"
+    },
+    {
+      "path": "provenance/config_resolved.yaml",
+      "sha256": "459e74d3c749d7adbf4ff586a168112a67f1dc70f810ed2e56eb8795b4dbd22b",
+      "bytes": 281,
+      "kind": "provenance"
+    },
+    {
+      "path": "provenance/metadata.json",
+      "sha256": "d7cf2021b302dacd706bcd0bd1adc83c3860ff7932754099aae508287d5fee98",
+      "bytes": 1100,
+      "kind": "provenance"
+    },
+    {
+      "path": "provenance/parameter_status.csv",
+      "sha256": "1c103656f06c8630d7f2e09597900aec31a4265ff56e84cc1af393ff933ff4af",
+      "bytes": 737,
+      "kind": "provenance"
+    },
+    {
+      "path": "tables/forms.parquet",
+      "sha256": "7c5cb12b1f3c215efe116b635f3dcafe999acc2612ec472733c6a0197889c104",
+      "bytes": 3241,
+      "kind": "table",
+      "table": "forms",
+      "rows": 37,
+      "columns": [
+        {
+          "name": "workflow",
+          "dtype": "string",
+          "unit": null,
+          "nullable": false
+        },
+        {
+          "name": "protein",
+          "dtype": "string",
+          "unit": null,
+          "nullable": false
+        },
+        {
+          "name": "form",
+          "dtype": "string",
+          "unit": null,
+          "nullable": false
+        },
+        {
+          "name": "code",
+          "dtype": "int64",
+          "unit": null,
+          "nullable": false
+        },
+        {
+          "name": "position",
+          "dtype": "int64",
+          "unit": null,
+          "nullable": false
+        },
+        {
+          "name": "name",
+          "dtype": "string",
+          "unit": null,
+          "nullable": false
+        },
+        {
+          "name": "site",
+          "dtype": "string",
+          "unit": null,
+          "nullable": true
+        },
+        {
+          "name": "ptm",
+          "dtype": "string",
+          "unit": null,
+          "nullable": true
+        },
+        {
+          "name": "state",
+          "dtype": "string",
+          "unit": null,
+          "nullable": true
+        },
+        {
+          "name": "digit",
+          "dtype": "int64",
+          "unit": null,
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "path": "tables/parameter_provenance.parquet",
+      "sha256": "09d7cf116715d6307253eaf59f6fd2c29f2e47bc0aaaf32bd5c9e0631d84cabd",
+      "bytes": 4032,
+      "kind": "table",
+      "table": "parameter_provenance",
+      "rows": 20,
+      "columns": [
+        {
+          "name": "workflow",
+          "dtype": "string",
+          "unit": null,
+          "nullable": false
+        },
+        {
+          "name": "parameter",
+          "dtype": "string",
+          "unit": null,
+          "nullable": false
+        },
+        {
+          "name": "group",
+          "dtype": "string",
+          "unit": null,
+          "nullable": true
+        },
+        {
+          "name": "provenance",
+          "dtype": "string",
+          "unit": null,
+          "nullable": false
+        },
+        {
+          "name": "reference",
+          "dtype": "string",
+          "unit": null,
+          "nullable": true
+        },
+        {
+          "name": "note",
+          "dtype": "string",
+          "unit": null,
+          "nullable": true
+        },
+        {
+          "name": "reason",
+          "dtype": "string",
+          "unit": null,
+          "nullable": true
+        },
+        {
+          "name": "rule",
+          "dtype": "string",
+          "unit": null,
+          "nullable": true
+        },
+        {
+          "name": "tool",
+          "dtype": "string",
+          "unit": null,
+          "nullable": true
+        },
+        {
+          "name": "sha256",
+          "dtype": "string",
+          "unit": null,
+          "nullable": true
+        },
+        {
+          "name": "sheet",
+          "dtype": "string",
+          "unit": null,
+          "nullable": true
+        },
+        {
+          "name": "source_run",
+          "dtype": "string",
+          "unit": null,
+          "nullable": true
+        },
+        {
+          "name": "source_bundle_sha256",
+          "dtype": "string",
+          "unit": null,
+          "nullable": true
+        },
+        {
+          "name": "source_parameter",
+          "dtype": "string",
+          "unit": null,
+          "nullable": true
+        },
+        {
+          "name": "seed",
+          "dtype": "int64",
+          "unit": null,
+          "nullable": true
+        },
+        {
+          "name": "prior",
+          "dtype": "string",
+          "unit": null,
+          "nullable": true
+        },
+        {
+          "name": "draw_index",
+          "dtype": "int64",
+          "unit": null,
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "path": "tables/parameters.parquet",
+      "sha256": "563f50c3f1e735c76889ee0dfed1dcc1f63adaf55399bf60c594af9e7d9a1df4",
+      "bytes": 4549,
+      "kind": "table",
+      "table": "parameters",
+      "rows": 20,
+      "columns": [
+        {
+          "name": "workflow",
+          "dtype": "string",
+          "unit": null,
+          "nullable": false
+        },
+        {
+          "name": "scenario",
+          "dtype": "string",
+          "unit": null,
+          "nullable": false
+        },
+        {
+          "name": "sample_id",
+          "dtype": "string",
+          "unit": null,
+          "nullable": false
+        },
+        {
+          "name": "name",
+          "dtype": "string",
+          "unit": null,
+          "nullable": false
+        },
+        {
+          "name": "group",
+          "dtype": "string",
+          "unit": null,
+          "nullable": true
+        },
+        {
+          "name": "label",
+          "dtype": "string",
+          "unit": null,
+          "nullable": true
+        },
+        {
+          "name": "protein",
+          "dtype": "string",
+          "unit": null,
+          "nullable": true
+        },
+        {
+          "name": "psite",
+          "dtype": "string",
+          "unit": null,
+          "nullable": true
+        },
+        {
+          "name": "kinase",
+          "dtype": "string",
+          "unit": null,
+          "nullable": true
+        },
+        {
+          "name": "value",
+          "dtype": "float64",
+          "unit": null,
+          "nullable": false
+        },
+        {
+          "name": "lower",
+          "dtype": "float64",
+          "unit": null,
+          "nullable": true
+        },
+        {
+          "name": "upper",
+          "dtype": "float64",
+          "unit": null,
+          "nullable": true
+        },
+        {
+          "name": "unit",
+          "dtype": "string",
+          "unit": null,
+          "nullable": true
+        },
+        {
+          "name": "identifiability_label",
+          "dtype": "string",
+          "unit": null,
+          "nullable": true
+        },
+        {
+          "name": "status",
+          "dtype": "string",
+          "unit": null,
+          "nullable": true
+        },
+        {
+          "name": "value_data_only",
+          "dtype": "float64",
+          "unit": null,
+          "nullable": true
+        },
+        {
+          "name": "profile_lower",
+          "dtype": "float64",
+          "unit": null,
+          "nullable": true
+        },
+        {
+          "name": "profile_upper",
+          "dtype": "float64",
+          "unit": null,
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "path": "tables/state_index.parquet",
+      "sha256": "918947fc14e58d8ad54b8418b3c429847c9ac6bba9f3770f92997ed18da0280f",
+      "bytes": 1772,
+      "kind": "table",
+      "table": "state_index",
+      "rows": 9,
+      "columns": [
+        {
+          "name": "index",
+          "dtype": "int64",
+          "unit": null,
+          "nullable": false
+        },
+        {
+          "name": "state",
+          "dtype": "string",
+          "unit": null,
+          "nullable": false
+        },
+        {
+          "name": "layer",
+          "dtype": "string",
+          "unit": null,
+          "nullable": false
+        },
+        {
+          "name": "protein",
+          "dtype": "string",
+          "unit": null,
+          "nullable": false
+        },
+        {
+          "name": "psite",
+          "dtype": "string",
+          "unit": null,
+          "nullable": true
+        },
+        {
+          "name": "state_pattern",
+          "dtype": "string",
+          "unit": null,
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "path": "tables/trajectories.parquet",
+      "sha256": "1fde7614823bad0bbd1d85c46fd07f87255a0ee1d24e57cb8851bc2a6d83cb8f",
+      "bytes": 3740,
+      "kind": "table",
+      "table": "trajectories",
+      "rows": 45,
+      "columns": [
+        {
+          "name": "workflow",
+          "dtype": "string",
+          "unit": null,
+          "nullable": false
+        },
+        {
+          "name": "scenario",
+          "dtype": "string",
+          "unit": null,
+          "nullable": false
+        },
+        {
+          "name": "sample_id",
+          "dtype": "string",
+          "unit": null,
+          "nullable": false
+        },
+        {
+          "name": "layer",
+          "dtype": "string",
+          "unit": null,
+          "nullable": false
+        },
+        {
+          "name": "protein",
+          "dtype": "string",
+          "unit": null,
+          "nullable": false
+        },
+        {
+          "name": "psite",
+          "dtype": "string",
+          "unit": null,
+          "nullable": true
+        },
+        {
+          "name": "state",
+          "dtype": "string",
+          "unit": null,
+          "nullable": false
+        },
+        {
+          "name": "state_pattern",
+          "dtype": "string",
+          "unit": null,
+          "nullable": true
+        },
+        {
+          "name": "time",
+          "dtype": "float64",
+          "unit": "min",
+          "nullable": false
+        },
+        {
+          "name": "value_obs",
+          "dtype": "float64",
+          "unit": "fold change",
+          "nullable": true
+        },
+        {
+          "name": "value_pred",
+          "dtype": "float64",
+          "unit": "fold change",
+          "nullable": true
+        },
+        {
+          "name": "condition",
+          "dtype": "string",
+          "unit": null,
+          "nullable": true
+        },
+        {
+          "name": "role",
+          "dtype": "string",
+          "unit": null,
+          "nullable": false
+        }
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "artifact": "trajectories_dense",
+      "workflow": "networkmodel",
+      "reason": "the run did not ask for it (config key dense_trajectory_points = 0)"
+    },
+    {
+      "artifact": "kinase_activity",
+      "reason": "the run has no diagnostics/dense_kinase_drive.csv",
+      "workflow": "networkmodel"
+    },
+    {
+      "artifact": "posterior_draws",
+      "reason": "no posterior sampling in this run ([networkmodel.posterior] method none)",
+      "workflow": "networkmodel"
+    },
+    {
+      "artifact": "steady_state",
+      "reason": "the run has no steady-state summary",
+      "workflow": "networkmodel"
+    },
+    {
+      "artifact": "metrics",
+      "reason": "a model without data (fitted false): needs observations",
+      "workflow": "networkmodel"
+    },
+    {
+      "artifact": "multistart",
+      "reason": "a model without data (fitted false): needs observations",
+      "workflow": "networkmodel"
+    },
+    {
+      "artifact": "profile_likelihood",
+      "reason": "a model without data (fitted false): needs observations",
+      "workflow": "networkmodel"
+    },
+    {
+      "artifact": "convergence",
+      "reason": "a model without data (fitted false): needs observations",
+      "workflow": "networkmodel"
+    },
+    {
+      "artifact": "pareto",
+      "reason": "a model without data (fitted false): needs observations",
+      "workflow": "networkmodel"
+    },
+    {
+      "artifact": "sensitivity",
+      "reason": "a model without data (fitted false): needs observations",
+      "workflow": "networkmodel"
+    },
+    {
+      "artifact": "embeddings",
+      "reason": "the network model has no embeddings (PCA/t-SNE were protwise outputs, removed in v0.7.0)",
+      "workflow": "networkmodel"
+    },
+    {
+      "artifact": "knockouts",
+      "reason": "not part of a run: in-silico experiments are written as experiment bundles (phoskintime simulate)",
+      "workflow": "networkmodel"
+    },
+    {
+      "artifact": "perturbations",
+      "reason": "not part of a run: in-silico experiments are written as experiment bundles (phoskintime simulate)",
+      "workflow": "networkmodel"
+    },
+    {
+      "artifact": "parameter_profiles",
+      "reason": "not produced by the network model",
+      "workflow": "networkmodel"
+    },
+    {
+      "artifact": "matrix_labels",
+      "reason": "the run has no network matrices",
+      "workflow": "networkmodel"
+    },
+    {
+      "artifact": "perturbation_samples",
+      "reason": "not part of a run: in-silico experiments are written as experiment bundles (phoskintime simulate)",
+      "workflow": "networkmodel"
+    }
+  ],
+  "skipped": [
+    {
+      "artifact": "matrix_W_site_kinase",
+      "reason": "the run has no network_W_global.csv",
+      "workflow": "networkmodel"
+    },
+    {
+      "artifact": "matrix_tf_target_tf",
+      "reason": "the run has no network_tf_mat.csv",
+      "workflow": "networkmodel"
+    }
+  ],
+  "warnings": [],
+  "known_issues_open": [
+    {
+      "id": "V14",
+      "severity": "L",
+      "status": "Open: no other networkmodel caller passes wide files today; part of the S7 input refactor (future goal)",
+      "title": "Still truncates surplus x-columns for any caller other than networkmodel.io (V3).",
+      "text": "Still truncates surplus x-columns for any caller other than networkmodel.io (V3)."
+    },
+    {
+      "id": "V53",
+      "severity": "L",
+      "status": "Open",
+      "title": "No experiment design without data",
+      "text": "No experiment design without data. §6.3 of the brief lists experiment design (Fisher information at chosen parameters) among what must work without data. score_designs builds its candidates from the measured series of a Problem (_series(problem): the loss data), so a model without data (phoskintime build) has nothing to start from. Simulation, steady states and the Morris sensitivity per observable do work without data (tests/test_unfitted.py)."
+    },
+    {
+      "id": "V66",
+      "severity": "L",
+      "status": "open (2026-12-20) **Closed without the measurement (owner decision 2026-12-21):** the fit's default is unchanged; the tool stays for a later measurement",
+      "title": "The fit's Jacobian at 100 proteins is not measured",
+      "text": "The fit's Jacobian at 100 proteins is not measured. The tool times four ways (the fit's forward differences; the same at 1 to cores threads; grouped forward differences from the structural sparsity of residuals against parameters; AMICI forward sensitivities in the amici environment) with their agreement with the current finite differences. Validation at 25 proteins on a busy machine: 30 colour groups for 195 parameters, grouped differences agree with the current ones to 2.7e-8 (θ_start) and 4e-5 (θ_mid), 0.023 s against 0.053 s per Jacobian on 47 threads; inside a fit one start's Jacobian runs close to serial. The 100-protein measurement was removed from round 3 by the owner (2026-12-20); the fit's default is unchanged. Run: pixi run python tools/bench_jacobian.py --label idle --shape A --repeat 5, then pixi run -e amici python tools/bench_jacobian.py amici benchmarks/round3/jacobian-idle-distributive-A.json."
+    },
+    {
+      "id": "X11",
+      "severity": "L",
+      "status": "Open",
+      "title": "protwise writes diagrams, sensitivity plots and logs to the hard-coded results/<Model>_results and results/logs, ignoring --outdir; networkmodel module loggers ",
+      "text": "protwise writes diagrams, sensitivity plots and logs to the hard-coded results/<Model>_results and results/logs, ignoring --outdir; networkmodel module loggers write to the configured output_dir (results_ABL2_network_hybrid) regardless of --output-dir. Two concurrent protwise runs collide there (graphviz FileNotFoundError, seen 2026-11-26)."
+    }
+  ],
+  "known_issues_source": {
+    "path": "KNOWN_ISSUES.md",
+    "commit": "b36e72aeafa5867fc31348499ff20dac372abc31",
+    "sha256": "16bc6e62d83bfecad90eafdb67ce1417685cb8e5677e2e0f242d193c807c306f"
+  },
+  "initial_state": {
+    "policy": "model_defaults",
+    "max_pho_frac": 0.3
+  },
+  "forms": {
+    "sets": "generated",
+    "count": 21,
+    "id_scheme": "F_<gene>_<code>"
+  },
+  "state_patterns": 0
+}

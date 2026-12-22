@@ -32,5 +32,5 @@ scientific fix.
 | **Work privately** | one HTML file, works offline, nothing is uploaded |
 
 !!! info "Bundle contract"
-    The viewer reads PhosKinTime's published bundle contracts 1.0, 1.1 and 1.2 (PhosKinTime 0.7.1). All
+    The viewer reads PhosKinTime's published bundle schemas 1.0 to 1.7 (PhosKinTime 0.7.2). All
     example data here is synthetic. See [Bundle schema](reference/bundle-schema.md).

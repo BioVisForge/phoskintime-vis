@@ -44,6 +44,8 @@ export type TrajRow = {
   role: string
   /** schema 1.2: the experimental condition; null = one implicit condition */
   condition: string | null
+  /** schema 1.4: the pattern of a State series; null = the site marginal */
+  statePattern: string | null
 }
 
 function trajRows_(t: Table, opts: { protein?: string; best?: boolean } = {}): TrajRow[] {
@@ -51,10 +53,11 @@ function trajRows_(t: Table, opts: { protein?: string; best?: boolean } = {}): T
   const T = num(t, 'time'), O = has(t, 'value_obs') ? num(t, 'value_obs') : new Float64Array(t.rows).fill(NaN), E = num(t, 'value_pred')
   const idx = opts.best ? bestRows(t) : Int32Array.from({ length: t.rows }, (_, i) => i)
   const R = has(t, 'role') ? str(t, 'role') : null, C = has(t, 'condition') ? str(t, 'condition') : null
+  const SP = has(t, 'state_pattern') ? str(t, 'state_pattern') : null
   const out: TrajRow[] = []
   for (const i of idx) {
     if (opts.protein && P[i] !== opts.protein) continue
-    out.push({ layer: L[i]!, protein: P[i]!, psite: S[i], state: ST[i]!, sample: SID[i]!, time: T[i], obs: Number.isFinite(O[i]) ? O[i] : null, pred: Number.isFinite(E[i]) ? E[i] : null, role: R?.[i] ?? 'observed', condition: C?.[i] ?? null })
+    out.push({ layer: L[i]!, protein: P[i]!, psite: S[i], state: ST[i]!, sample: SID[i]!, time: T[i], obs: Number.isFinite(O[i]) ? O[i] : null, pred: Number.isFinite(E[i]) ? E[i] : null, role: R?.[i] ?? 'observed', condition: C?.[i] ?? null, statePattern: SP?.[i] ?? null })
   }
   return out
 }
@@ -112,3 +115,8 @@ export function stateMeta(rows: { state: string; psite: string | null; layer: st
 }
 
 export const trajRows = timed('shaping', 'trajRows', trajRows_)
+
+/** "Condition X." for a panel whose table is split by condition (one condition shown, never pooled); [] otherwise. */
+export function conditionNote(b: LoadedBundle, t: Table | null | undefined): string[] {
+  return b.condition && t && has(t, 'condition') ? [`Condition ${b.condition} (one condition at a time, never pooled).`] : []
+}

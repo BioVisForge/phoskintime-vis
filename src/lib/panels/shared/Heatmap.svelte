@@ -18,7 +18,7 @@
   $effect(() => ps.set('max', max))
   $effect(() => {
     bundle.table('trajectories').then((x) => {
-      const k = withoutUnobserved(x)
+      const k = withoutUnobserved(x, { fitted: bundle.meta.fitted })
       dropped = k.dropped
       t = k.table
     })
