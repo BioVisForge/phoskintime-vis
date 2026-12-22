@@ -32,6 +32,7 @@ const FIXTURES: [string, string][] = [
   ['study_copy.pkt.zip', '1.7'],
   ['study_conditions.pkt.zip', '1.7'],
   ['study_removed.pkt.zip', '1.7'],
+  ['study_latent.pkt.zip', '1.7'],
 ]
 
 describe('bundles of schema 1.3–1.7 written by PhosKinTime 0.7.2', () => {
@@ -176,6 +177,16 @@ describe('bundles of schema 1.3–1.7 written by PhosKinTime 0.7.2', () => {
     expect(b.meta.removedParameters).toEqual([])
     expect(b.meta.latentTfs).toBeNull()
     expect(b.meta.forms).toBeNull()
+  })
+})
+
+describe('1.7 latent TFs: a study run whose TF has no data of its own', () => {
+  it('reads latent_tfs and labels the TF "unobserved (latent)"', async () => {
+    const { latentLabel } = await import('../../src/lib/model/study')
+    const b = await open('study_latent.pkt.zip')
+    expect(b.meta.latentTfs).toMatchObject({ label: 'unobserved (latent)', tfs: [{ tf: 'T10001', targets: ['P10002'], knots: 6 }] })
+    expect(latentLabel(b.meta, 'T10001')).toBe('unobserved (latent)')
+    expect(b.meta.fitted).toBe(true)
   })
 })
 

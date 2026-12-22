@@ -32,5 +32,6 @@ Written by PhosKinTime's study runner on its tests' synthetic study (`tests/stud
 phoskintime-vis's script (kept outside both repositories; it calls `write_study` and `phoskintime.study.run`):
 `study_reference` with `[study] network_storage = "reference"` (CONFLICT 4 resolved at `27885e1`: the network's edge
 files are referenced by sha256, never copied), `study_copy` with the network copied, `study_conditions` with conditions
-`ctrl` and `inh`. A study with latent TFs (the TF's own data removed, `data_drive_fallback = "latent"`) fits, then stops
-in PhosKinTime's insights (`KeyError: 'knot'`, reported); there is no such bundle yet.
+`ctrl` and `inh`. `study_latent` (develop `4f69e21`, after PhosKinTime fixed `KeyError: 'knot'` in its insights): the TF T10001's own
+mrna and protein rows removed, `data_drive_fallback = "latent"`, `fit_evaluations_per_parameter = 3000` (1 start, no
+profiles: identifiability "not assessed", no bands).

@@ -28,6 +28,7 @@ for (const [name, v] of [
   ['study_copy.pkt.zip', '1.7'],
   ['study_conditions.pkt.zip', '1.7'],
   ['study_removed.pkt.zip', '1.7'],
+  ['study_latent.pkt.zip', '1.7'],
 ] as const)
   test(`${name}: every available panel renders without errors, checked as ${v}`, async ({ page }) => {
     const errors = watchErrors(page)
@@ -104,4 +105,11 @@ test('removed parameter groups are listed and not counted as fitted', async ({ p
   await expect(page.locator('[data-testid=placeholder-warning]')).toContainText('3 parameter values are placeholders')
   await page.evaluate(() => (location.hash = '#/parameters'))
   await expect(page.locator('[data-testid=section-note-removed-parameter]')).toHaveCount(2)
+})
+
+test('latent TFs are labelled unobserved (latent)', async ({ page }) => {
+  await open17(page, 'study_latent.pkt.zip')
+  await expect(page.locator('[data-testid=latent-tfs]')).toContainText('T10001, unobserved (latent), 6 knots; informed by its targets P10002')
+  await page.evaluate(() => (location.hash = '#/network'))
+  await expect(page.locator('[data-testid=section-note-latent-tfs]')).toContainText('T10001: unobserved (latent)')
 })
