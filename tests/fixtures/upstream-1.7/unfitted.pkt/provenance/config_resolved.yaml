@@ -1,0 +1,4 @@
+# a model without data (phoskintime build): no config.toml, no fit
+mechanism: /tmp/claude-1009/s/156232264938/scratchpad/v172/bt/test_a_model_without_data_make0/m.toml
+mechanism_sha256: a99f1c34a895b9357d9ed72252b5fd1e029202bb9b09c5661363e7913ed03250
+initial_state: model_defaults

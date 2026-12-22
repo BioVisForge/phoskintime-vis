@@ -4,7 +4,7 @@
   import type { PanelProps } from '../types'
   import type { Table } from '../../model/types'
   import { num, str } from '../../transforms/table'
-  import { histogram, symlogTicks } from '../common'
+  import { conditionNote, histogram, symlogTicks } from '../common'
   import Loading from '../Loading.svelte'
 
   let { bundle, report }: PanelProps = $props()
@@ -28,9 +28,9 @@
   const dy = $derived(histogram(rows.filter((r) => r.time === lastT && r.dydt !== null).map((r) => Math.log10(Math.max(r.dydt!, 1e-300))), 100))
   $effect(() => {
     report.rows = rows
-    report.notes = single
+    report.notes = [...conditionNote(bundle, t), ...(single
       ? [`The bundle stores a single time point (t = ${lastT} min, the end of the long steady-state simulation), so these are levels per state, not dynamics. Values are model levels, not fold changes.`]
-      : [`Per-protein dynamics until steady state (x is symlog with linthresh 10 when t > 100, as plot_steady_state_all).${dy.length ? ' Right: histogram (100 bins) of log10 |dy/dt| at the last time point. Before PhosKinTime 0.7.0, |dy/dt| came from the legacy numba RHS, which differs from the RHS used for fitting (KNOWN_ISSUES N10), so treat it as indicative.' : ''}`]
+      : [`Per-protein dynamics until steady state (x is symlog with linthresh 10 when t > 100, as plot_steady_state_all).${dy.length ? ' Right: histogram (100 bins) of log10 |dy/dt| at the last time point. Before PhosKinTime 0.7.0, |dy/dt| came from the legacy numba RHS, which differs from the RHS used for fitting (KNOWN_ISSUES N10), so treat it as indicative.' : ''}`])]
   })
 </script>
 

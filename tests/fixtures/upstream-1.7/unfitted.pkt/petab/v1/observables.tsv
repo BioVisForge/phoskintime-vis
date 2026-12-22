@@ -1,0 +1,13 @@
+observableId	observableFormula	noiseFormula	observableTransformation	noiseDistribution
+obs_mrna_A	max(R_A, 9.9999999999999998e-13) / 1	1	lin	normal
+obs_protein_A	max((P_A + X_A_S_1 + X_A_S_2), 9.9999999999999998e-13) / 1.02	1	lin	normal
+obs_phospho_A_S_1	max((X_A_S_1), 9.9999999999999998e-13) / 0.01	1	lin	normal
+obs_phospho_A_S_2	max((X_A_S_2), 9.9999999999999998e-13) / 0.01	1	lin	normal
+obs_mrna_B	max(R_B, 9.9999999999999998e-13) / 1	1	lin	normal
+obs_protein_B	max((P_B + X_B_Y_4), 9.9999999999999998e-13) / 1.01	1	lin	normal
+obs_phospho_B_Y_4	max((X_B_Y_4), 9.9999999999999998e-13) / 0.01	1	lin	normal
+obs_mrna_K1	max(R_K1, 9.9999999999999998e-13) / 1	1	lin	normal
+obs_protein_K1	max((P_K1 + X_K1_T_3), 9.9999999999999998e-13) / 1.01	1	lin	normal
+obs_phospho_K1_T_3	max((X_K1_T_3), 9.9999999999999998e-13) / 0.01	1	lin	normal
+obs_mrna_T1	max(R_T1, 9.9999999999999998e-13) / 1	1	lin	normal
+obs_protein_T1	max((P_T1), 9.9999999999999998e-13) / 1	1	lin	normal

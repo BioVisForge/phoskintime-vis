@@ -1,0 +1,54 @@
+{
+  "workflow": "networkmodel.unfitted",
+  "fitted": false,
+  "timestamp": "2026-12-22T12:24:21Z",
+  "package_version": "0.7.2",
+  "git_commit": "b36e72aeafa5867fc31348499ff20dac372abc31",
+  "code": {
+    "git_commit": "b36e72aeafa5867fc31348499ff20dac372abc31",
+    "git_dirty": false,
+    "code_fingerprint": "d52688b5bc50122b9b1e285bdb46ceacfd4d78eb9a5949100e222ccb797c468b"
+  },
+  "effective_settings": {
+    "model": "distributive",
+    "model_code": 0,
+    "initial_condition_policy": "model_defaults",
+    "options": {}
+  },
+  "value_provenance": {
+    "literature": 8,
+    "estimate": 11,
+    "prior_draw": 8
+  },
+  "model_inputs": [
+    {
+      "id": "kinase_drive",
+      "per": "kinase",
+      "kind": "expr",
+      "role": "input",
+      "observed": false,
+      "extrapolate": "hold",
+      "source": "user",
+      "doc": "",
+      "value": "1 + 2 * exp(-0.1 * t)",
+      "grid": [
+        0.0,
+        5.0,
+        10.0,
+        30.0,
+        60.0
+      ]
+    }
+  ],
+  "edges": {
+    "kinase": {
+      "n": 4,
+      "source": "uniform"
+    },
+    "tf": {
+      "n": 2,
+      "source": "user"
+    }
+  },
+  "inputs": []
+}

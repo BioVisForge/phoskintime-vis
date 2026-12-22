@@ -1,0 +1,22 @@
+# Upstream fixtures: bundles of schema 1.3–1.7 written by PhosKinTime
+
+Written by PhosKinTime itself at `b36e72a` on `develop` (0.7.2 development, not tagged, not pushed), from a clean clone
+outside the PhosKinTime checkout, run through a symlinked interpreter so that no home path is recorded. Replace them with
+bundles of the v0.7.2 tag commit for the release that supports these schemas. Do not edit them by hand.
+
+All data are synthetic (invented curves); nothing here is a measurement or a study. The study fixtures use the
+synthetic study of PhosKinTime's tests (`tests/study_synthetic.py`).
+
+Each one is the output of one of PhosKinTime's own tests (the `--basetemp` folder kept), with `PHOSKINTIME_E2E=1` for the
+runs that fit:
+
+| fixture | schema | test (PhosKinTime `tests/`) | shows |
+|---|---|---|---|
+| `unfitted.pkt/` | 1.3 | `test_bundle_1_3.py::test_a_model_without_data_makes_a_bundle` | `fitted = false`, `model_inputs`, `value_provenance`, PEtab files |
+| `forms.pkt/` | 1.4 | `test_bundle_1_4.py::test_a_model_with_generated_forms_is_written_as_1_4` | `forms`, table `forms`, `state_patterns = 0` |
+| `conditions15.pkt.zip` | 1.5 | `test_multicondition_run.py::test_each_condition_starts_from_its_own_steady_state` | `condition` in `kinase_activity` and `steady_state` |
+| `conditions16.pkt.zip` | 1.6 | `test_multicondition_run.py` (fixture `mc_run`) | two conditions, `initial_state.policy = per_layer` |
+| `study_reference.pkt.zip` | 1.7 | `test_study.py::test_a_bundle_of_a_network_by_reference_holds_no_edges` | `study`, `network_storage = reference`, `network_reference.json` |
+| `study_removed.pkt.zip` | 1.7 | `test_study.py::test_no_effect_parameters_are_removed_and_recorded` | `study` (no network), `removed_parameters` |
+
+None has a State series (`state_pattern` not null) yet: the unit test gives two rows a pattern in memory.

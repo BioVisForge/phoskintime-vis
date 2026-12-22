@@ -1,6 +1,7 @@
 import { zipSync } from 'fflate'
 import { commitLabel } from '../model/commit'
 import type { LoadedBundle } from '../model/bundle'
+import { SPLIT_BY_CONDITION } from '../model/bundle'
 import type { PanelDef } from '../panels/types'
 import { COMPARE_TIKZ, PANELS } from '../panels/registry'
 import { availability } from '../panels/availability'
@@ -23,7 +24,7 @@ export function panelTarget(def: PanelDef, b: LoadedBundle): ExportTarget {
     id: def.id,
     panelId: def.id,
     // a panel that reads condition-split tables shows one condition: the title says which
-    title: b.condition && def.requires.some((r) => r.table.startsWith('trajectories')) ? `${def.title} (condition ${b.condition})` : def.title,
+    title: b.condition && def.requires.some((r) => SPLIT_BY_CONDITION.has(r.table)) ? `${def.title} (condition ${b.condition})` : def.title,
     caption: def.description,
     component: def.component,
     props: { bundle: b },

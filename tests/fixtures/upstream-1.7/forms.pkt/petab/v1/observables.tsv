@@ -1,0 +1,10 @@
+observableId	observableFormula	noiseFormula	observableTransformation	noiseDistribution
+obs_mrna_B	max(R_B, 9.9999999999999998e-13) / 1	1	lin	normal
+obs_protein_B	max((F_B_0 + F_B_1 + F_B_2 + F_B_3), 9.9999999999999998e-13) / 1.03	1	lin	normal
+obs_phospho_B_K_1	max((F_B_1 + F_B_2 + F_B_3), 9.9999999999999998e-13) / 0.029999999999999999	1	lin	normal
+obs_mrna_H3	max(R_H3, 9.9999999999999998e-13) / 1	1	lin	normal
+obs_protein_H3	max((F_H3_0 + F_H3_1 + F_H3_2 + F_H3_3 + F_H3_4 + F_H3_5 + F_H3_6 + F_H3_7 + F_H3_8 + F_H3_9 + F_H3_10 + F_H3_11 + F_H3_12 + F_H3_13 + F_H3_14 + F_H3_15), 9.9999999999999998e-13) / 1.1500000000000001	1	lin	normal
+obs_phospho_H3_K_4	max((F_H3_1 + F_H3_2 + F_H3_3 + F_H3_5 + F_H3_6 + F_H3_7 + F_H3_9 + F_H3_10 + F_H3_11 + F_H3_13 + F_H3_14 + F_H3_15), 9.9999999999999998e-13) / 0.11999999999999998	1	lin	normal
+obs_phospho_H3_K_9	max((F_H3_4 + F_H3_5 + F_H3_6 + F_H3_7 + F_H3_8 + F_H3_9 + F_H3_10 + F_H3_11 + F_H3_12 + F_H3_13 + F_H3_14 + F_H3_15), 9.9999999999999998e-13) / 0.11999999999999998	1	lin	normal
+obs_mrna_T1	max(R_T1, 9.9999999999999998e-13) / 1	1	lin	normal
+obs_protein_T1	max((F_T1_0), 9.9999999999999998e-13) / 1	1	lin	normal
